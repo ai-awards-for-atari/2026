@@ -179,7 +179,7 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
         md += ["## Reactions not counted", ""] + [f"- {k}: {v}" for k, v in sorted(result["not_counted"].items())] + [""]
     (DOCS / "index.md").write_text("\n".join(md))
     (DOCS / "llms.txt").write_text(
-        f"# {awards['name']}\n\n> Open awards for new Atari homebrew games of 2026. AI-made games are welcome. "
+        f"# {awards['name']}\n\n> Awards for new Atari homebrew games of 2026, made with AI or without. "
         "People vote with their GitHub accounts: one vote per account per category.\n\n"
         f"- [Results (markdown)](index.md): live standings\n- [Results (JSON)](results.json)\n"
         f"- [Rules]({repo_url}/blob/main/RULES.md)\n- [Enter a game]({enter_url})\n")
@@ -210,10 +210,11 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(awards['name'])}</title>
 <link rel="alternate" type="text/markdown" href="index.md">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
 :root{{--bg:#14110f;--fg:#f3ead8;--dim:#a89f8f;--acc:#e8702a;--line:#3a332c}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 ui-monospace,Menlo,monospace}}
-header{{padding:40px 20px 24px;max-width:920px;margin:auto}}
+header{{padding:40px 20px 24px;max-width:920px;margin:auto}}.logo{{display:block;margin-bottom:12px;image-rendering:pixelated}}
 h1{{margin:0;line-height:1.1;font-size:clamp(28px,6vw,48px);letter-spacing:.02em;
   background:linear-gradient(#ffd23f 0 25%,#f78c1f 25% 50%,#e8432a 50% 75%,#b0237f 75%);-webkit-background-clip:text;color:transparent}}
 .status{{color:var(--dim)}}nav a{{display:inline-block;margin:12px 12px 0 0;padding:8px 14px;border:2px solid var(--acc);
@@ -226,9 +227,9 @@ tr+tr td{{border-top:1px solid var(--line)}}td a{{color:var(--fg)}}td small{{dis
 .ai\\:fully,.ai\\:mostly{{border-color:#b0237f}}.vote{{white-space:nowrap;text-decoration:none}}.empty{{color:var(--dim)}}.empty a{{color:var(--acc)}}
 footer{{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20px 40px}}
 </style></head><body>
-<header><h1>{e(awards['name'])}</h1>
-<p>New Atari homebrew games of 2026: 2600, 7800, 8-bit/5200, Lynx, Jaguar, ST. AI-made games are welcome.
-One vote per GitHub account per category.</p>
+<header><img class=logo src="logo.svg" alt="" width="84" height="88"><h1>{e(awards['name'])}</h1>
+<p>New Atari homebrew games of 2026. Made with AI, or without.<br>
+2600, 7800, 8-bit/5200, Lynx, Jaguar, ST. One vote per GitHub account per category.</p>
 <p class=status>{e(status)} Entries close Dec 14, voting closes Dec 23 (23:59:59 PT).<br>
 Updated {e(stamp)} · {result['counted_votes']} votes from {result['voters']} accounts</p>
 <nav><a href="{e(enter_url)}">Enter a game</a><a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>

@@ -33,7 +33,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read [RULES.md](https://github.com/titojankowski/open-homebrew-awards/blob/main/RULES.md) first. AI-made games are welcome.
+        Read [RULES.md](https://github.com/ai-awards-for-atari/2026/blob/main/RULES.md) first. AI-made games are welcome.
         You can enter your own game, or nominate a game someone else made.
         To find 2026 games, see the lists that ZeroPage Homebrew keeps on AtariAge:
         [2600](https://forums.atariage.com/topic/387079-atari-2600-homebrew-games-releasedcompletedwip-in-2026/) ·

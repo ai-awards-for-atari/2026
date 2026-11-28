@@ -1,4 +1,4 @@
-# Rules: Open Homebrew Awards 2026
+# Rules: AI Awards for Atari 2026
 
 These awards celebrate new games for Atari systems made in 2026. **Games made with AI are welcome**, from a little help to a game that an AI wrote completely. The public votes with GitHub accounts.
 
@@ -57,7 +57,7 @@ Some games on those lists were finished before 2026 and only came out on a cartr
 
 ## How to enter
 
-1. Open an issue with the **[Enter a game](https://github.com/titojankowski/open-homebrew-awards/issues/new?template=entry.yml)** form.
+1. Open an issue with the **[Enter a game](https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml)** form.
 2. Choose **one** category. To enter more categories (for example the game, its graphics and its music), open one entry for each category.
 3. Say if you made the game or nominate it. Give a download link that voters can play, the credits, and the AI use.
 4. A bot checks the entry in a few seconds. If something is missing, it tells you what to fix. When it is correct, the bot adds the `entry` label and the entry is on the ballot.
