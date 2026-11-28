@@ -1,0 +1,8 @@
+# Open Homebrew Awards 2026
+
+> Open awards for new Atari homebrew games of 2026. AI-made games are welcome. People vote with their GitHub accounts: one vote per account per category.
+
+- [Results (markdown)](index.md): live standings
+- [Results (JSON)](results.json)
+- [Rules](https://github.com/titojankowski/open-homebrew-awards/blob/main/RULES.md)
+- [Enter a game](https://github.com/titojankowski/open-homebrew-awards/issues/new?template=entry.yml)

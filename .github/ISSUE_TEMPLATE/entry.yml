@@ -1,0 +1,136 @@
+name: Enter a game
+description: Put one game in one category. To enter more categories, open one entry for each.
+title: "[Entry] "
+labels: ["entry-pending"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [RULES.md](https://github.com/titojankowski/open-homebrew-awards/blob/main/RULES.md) first. AI-made games are welcome.
+        Entries close **December 14, 2026 at 23:59:59 PT**. Voting is open now: each 👍 on this issue is a vote.
+        Change the title to `[Entry] Game Name`.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: One category for each entry. You cannot change it later.
+      options:
+        - "Atari 2600 Game (Original)"
+        - "Atari 2600 Game (Port)"
+        - "Atari 2600 Game: Graphics (Original)"
+        - "Atari 2600 Game: Graphics (Port)"
+        - "Atari 2600 Game: Music & Sound (Original)"
+        - "Atari 2600 Game: Music & Sound (Port)"
+        - "Atari 2600 Game: ≤ 4K (Original & Port)"
+        - "Atari 2600 Game: ≤ 4K Graphics (Original & Port)"
+        - "Atari 2600 Game: ≤ 4K Music & Sound (Original & Port)"
+        - "Atari 2600 Game: WIP (Original)"
+        - "Atari 2600 Game: WIP (Port)"
+        - "Atari 7800 Game (Original)"
+        - "Atari 7800 Game (Port)"
+        - "Atari 7800 Game: WIP (Original & Port)"
+        - "Atari 8-Bit/5200 Game (Original)"
+        - "Atari 8-Bit/5200 Game (Port)"
+        - "Atari 8-Bit/5200 Game: Graphics (Original)"
+        - "Atari 8-Bit/5200 Game: Graphics (Port)"
+        - "Atari 8-Bit/5200 Game: Music & Sound (Original)"
+        - "Atari 8-Bit/5200 Game: Music & Sound (Port)"
+        - "Atari 8-Bit/5200 Game: WIP (Original)"
+        - "Atari 8-Bit/5200 Game: WIP (Port)"
+        - "Atari Lynx Game (Original & Port)"
+        - "Atari Lynx Game: WIP (Original & Port)"
+        - "Atari Jaguar Game (Original & Port)"
+        - "Atari Jaguar Game: WIP (Original & Port)"
+        - "Atari ST(e)/TT/Falcon Game (Original & Port)"
+        - "Atari ST(e)/TT/Falcon Game: WIP (Original)"
+        - "Atari ST(e)/TT/Falcon Game: WIP (Port)"
+        - "Atari Game Packaging"
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game name
+    validations:
+      required: true
+  - type: input
+    id: credits
+    attributes:
+      label: Credits
+      description: Who made it (people, and AI models or tools if you used them).
+      placeholder: "Code: Jane Doe + Claude. Graphics: Sam. Music: Jane Doe."
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status
+      options:
+        - "Completed"
+        - "WIP (work in progress)"
+    validations:
+      required: true
+  - type: input
+    id: released
+    attributes:
+      label: First release date
+      description: The date this game (or this WIP build) first came out. Format YYYY-MM-DD. It must be in 2026.
+      placeholder: "2026-11-30"
+    validations:
+      required: true
+  - type: input
+    id: download
+    attributes:
+      label: Download link
+      description: A link to the ROM, disk image or binary that voters can play. For packaging, a link to photos.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source code link (optional)
+  - type: input
+    id: runs_on
+    attributes:
+      label: Tested on
+      description: Real hardware, emulator, or both. Give the emulator name and version.
+      placeholder: "Stella 7.0 and a real 2600 with a PlusCart"
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI use
+      description: You must tell us. It does not change your eligibility. It shows next to your entry.
+      options:
+        - "No AI"
+        - "AI-assisted (a person wrote most of it, AI helped)"
+        - "Mostly AI (AI wrote most of it, a person directed and fixed it)"
+        - "Fully AI (AI wrote all of it)"
+    validations:
+      required: true
+  - type: textarea
+    id: ai_details
+    attributes:
+      label: How you used AI
+      description: Models, tools, and which parts. Write "none" if you used no AI.
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: About the game
+      description: What it is and how to play. Put screenshots or a GIF here.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: I made this game, or I have permission from the people who made it to enter it.
+          required: true
+        - label: It is not a hack of another game, a demo, or a re-release of a game from before 2026.
+          required: true
+        - label: I read RULES.md.
+          required: true

@@ -1,0 +1,159 @@
+{
+  "categories": [
+    {
+      "slug": "2600-original",
+      "name": "Atari 2600 Game (Original)",
+      "entries": []
+    },
+    {
+      "slug": "2600-port",
+      "name": "Atari 2600 Game (Port)",
+      "entries": []
+    },
+    {
+      "slug": "2600-graphics-original",
+      "name": "Atari 2600 Game: Graphics (Original)",
+      "entries": []
+    },
+    {
+      "slug": "2600-graphics-port",
+      "name": "Atari 2600 Game: Graphics (Port)",
+      "entries": []
+    },
+    {
+      "slug": "2600-music-and-sound-original",
+      "name": "Atari 2600 Game: Music & Sound (Original)",
+      "entries": []
+    },
+    {
+      "slug": "2600-music-and-sound-port",
+      "name": "Atari 2600 Game: Music & Sound (Port)",
+      "entries": []
+    },
+    {
+      "slug": "2600-4k-all",
+      "name": "Atari 2600 Game: ≤ 4K (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "2600-4k-graphics-all",
+      "name": "Atari 2600 Game: ≤ 4K Graphics (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "2600-4k-music-and-sound-all",
+      "name": "Atari 2600 Game: ≤ 4K Music & Sound (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "2600-wip-original",
+      "name": "Atari 2600 Game: WIP (Original)",
+      "entries": []
+    },
+    {
+      "slug": "2600-wip-port",
+      "name": "Atari 2600 Game: WIP (Port)",
+      "entries": []
+    },
+    {
+      "slug": "7800-original",
+      "name": "Atari 7800 Game (Original)",
+      "entries": []
+    },
+    {
+      "slug": "7800-port",
+      "name": "Atari 7800 Game (Port)",
+      "entries": []
+    },
+    {
+      "slug": "7800-wip-all",
+      "name": "Atari 7800 Game: WIP (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "8bit-original",
+      "name": "Atari 8-Bit/5200 Game (Original)",
+      "entries": []
+    },
+    {
+      "slug": "8bit-port",
+      "name": "Atari 8-Bit/5200 Game (Port)",
+      "entries": []
+    },
+    {
+      "slug": "8bit-graphics-original",
+      "name": "Atari 8-Bit/5200 Game: Graphics (Original)",
+      "entries": []
+    },
+    {
+      "slug": "8bit-graphics-port",
+      "name": "Atari 8-Bit/5200 Game: Graphics (Port)",
+      "entries": []
+    },
+    {
+      "slug": "8bit-music-and-sound-original",
+      "name": "Atari 8-Bit/5200 Game: Music & Sound (Original)",
+      "entries": []
+    },
+    {
+      "slug": "8bit-music-and-sound-port",
+      "name": "Atari 8-Bit/5200 Game: Music & Sound (Port)",
+      "entries": []
+    },
+    {
+      "slug": "8bit-wip-original",
+      "name": "Atari 8-Bit/5200 Game: WIP (Original)",
+      "entries": []
+    },
+    {
+      "slug": "8bit-wip-port",
+      "name": "Atari 8-Bit/5200 Game: WIP (Port)",
+      "entries": []
+    },
+    {
+      "slug": "lynx-all",
+      "name": "Atari Lynx Game (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "lynx-wip-all",
+      "name": "Atari Lynx Game: WIP (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "jaguar-all",
+      "name": "Atari Jaguar Game (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "jaguar-wip-all",
+      "name": "Atari Jaguar Game: WIP (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "st-all",
+      "name": "Atari ST(e)/TT/Falcon Game (Original & Port)",
+      "entries": []
+    },
+    {
+      "slug": "st-wip-original",
+      "name": "Atari ST(e)/TT/Falcon Game: WIP (Original)",
+      "entries": []
+    },
+    {
+      "slug": "st-wip-port",
+      "name": "Atari ST(e)/TT/Falcon Game: WIP (Port)",
+      "entries": []
+    },
+    {
+      "slug": "game-packaging",
+      "name": "Atari Game Packaging",
+      "entries": []
+    }
+  ],
+  "counted_votes": 0,
+  "voters": 0,
+  "not_counted": {},
+  "updated": "2026-11-28 07:05 UTC",
+  "status": "Voting has not opened yet."
+}

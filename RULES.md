@@ -1,0 +1,99 @@
+# Rules: Open Homebrew Awards 2026
+
+These awards celebrate new games for Atari systems made in 2026. **Games made with AI are welcome**, from a little help to a game that an AI wrote completely. The public votes with GitHub accounts.
+
+The categories and definitions follow the Atari Homebrew Awards, which ran from 2019 to 2026 and [will not take place this year](https://forums.atariage.com/topic/394894-atari-homebrew-awards-cancelled/) because there was no fair way to decide how much AI is too much. This event takes a different path: every game can enter, and every entry tells voters how it used AI. The voters decide.
+
+This event is not part of, and is not endorsed by, Atari, AtariAge or ZeroPage Homebrew.
+
+## Dates
+
+All times are US Pacific (PT).
+
+| What | When |
+|---|---|
+| Voting opens | **November 28, 2026, 00:00:00** |
+| Entries close | **December 14, 2026, 23:59:59** |
+| Voting closes | **December 23, 2026, 23:59:59** |
+| Final count | Within one hour after voting closes |
+
+Voting and entries are open at the same time until December 14. A new entry can get votes from the moment it is on the ballot.
+
+## Definitions
+
+- **Game**: interactive software that runs on official Atari hardware, Atari-compatible hardware, or an emulator of it.
+- **Year**: January 1, 2026 00:00:00 PT to the close of entries.
+- **Completed**: released on physical media, or released digitally and declared finished.
+- **WIP (work in progress)**: not released on physical media and not declared finished.
+- **Original**: a new game, not based on a game from another platform.
+- **Port**: a version of a game from another platform (arcade, console or computer) that does not use code from a game already released on this Atari platform.
+- **Conversion**: an Atari 8-bit game made to run on the 5200, or the opposite. A conversion enters as a port.
+- **Hack**: a game made by changing another game's code, graphics or sound. Hacks cannot enter.
+- **Demo**: non-interactive software that shows what the hardware can do. Demos cannot enter.
+- **Sequel**: can enter only if it has all three: a big update to the game engine, all new levels or maps, and new enemies or goals.
+- **≤ 4K**: an Atari 2600 game that fits in 4 KB of ROM or less.
+
+## Who can enter
+
+- Any person or team, with or without AI.
+- The game, or this WIP build, was first released in 2026. A game that was completed or sold before 2026 cannot enter. A re-release cannot enter.
+- You made the game, or the people who made it gave you permission to enter it.
+- For a port, you do not need a license from the owner of the original game, as in the earlier awards. Do not enter ROM dumps of commercial games.
+
+## How to enter
+
+1. Open an issue with the **[Enter a game](https://github.com/titojankowski/open-homebrew-awards/issues/new?template=entry.yml)** form.
+2. Choose **one** category. To enter more categories (for example the game, its graphics and its music), open one entry for each category.
+3. Give a download link that voters can play, the credits, and the AI disclosure.
+4. A bot checks the entry in a few seconds. If something is missing, it tells you what to fix. When it is correct, the bot adds the `entry` label and the entry is on the ballot.
+
+After an entry is on the ballot, you cannot change its category. You can update the text and the download link. Votes are for the game you entered, so do not replace it with a different game.
+
+## AI disclosure
+
+Every entry must say how much AI it used. The answer does not change eligibility. It shows next to the entry on the ballot and on the results page.
+
+| Label | Meaning |
+|---|---|
+| No AI | No AI tool made code, graphics, music or text for the game. |
+| AI-assisted | A person wrote most of the game. AI helped (for example with tests, data, a function, or ideas). |
+| Mostly AI | AI wrote most of the game. A person directed it, tested it and fixed it. |
+| Fully AI | AI wrote all of the game. |
+
+Also say which models or tools you used and for which parts. Give the most honest answer you can. If the community shows that a disclosure is clearly false, the organizer can move the label, and will say why in the issue.
+
+## Categories
+
+| Platform | Categories |
+|---|---|
+| Atari 2600 | Game (Original), Game (Port), Graphics (Original), Graphics (Port), Music & Sound (Original), Music & Sound (Port), ≤ 4K (Original & Port), ≤ 4K Graphics (Original & Port), ≤ 4K Music & Sound (Original & Port), WIP (Original), WIP (Port) |
+| Atari 7800 | Game (Original), Game (Port), WIP (Original & Port) |
+| Atari 8-bit / 5200 | Game (Original), Game (Port), Graphics (Original), Graphics (Port), Music & Sound (Original), Music & Sound (Port), WIP (Original), WIP (Port) |
+| Atari Lynx | Game (Original & Port), WIP (Original & Port) |
+| Atari Jaguar | Game (Original & Port), WIP (Original & Port) |
+| Atari ST(e) / TT / Falcon | Game (Original & Port), WIP (Original), WIP (Port) |
+| All platforms | Game Packaging |
+
+The earlier awards had separate categories for originals and ports because nostalgia for a known game can change how people vote. We keep that split. A category with no entries gives no award. There is no Lifetime Achievement award, because this event has no committee.
+
+## How to vote
+
+- **A vote is a 👍 reaction on the first post of an entry issue.** Other reactions and comments do not count.
+- **One vote per GitHub account in each category.** You can vote in all categories. If you give 👍 to more than one entry in the same category, only your **newest** 👍 counts. To change your vote, give 👍 to the other entry. To take back your vote, remove your 👍.
+- Only 👍 given between voting opens and voting closes count.
+- The account must be a personal GitHub account that was made **before November 28, 2026**. This stops people from making new accounts to vote more than once. Bot accounts do not count.
+- One person, one account. Do not use more than one account to vote, and do not pay or trade for votes. Accounts that do this lose their votes.
+- Entrants can vote, also for their own entry.
+- Play the games before you vote.
+
+## Counting
+
+- A GitHub Action counts the votes every hour and publishes the standings on the results page. Standings are public during voting.
+- The count is a script in this repo ([scripts/tally.py](scripts/tally.py)). Anyone can run it with their own GitHub token and check the result. The results page also lists which accounts voted for each entry ([docs/results.json](docs/results.json)), because reactions on GitHub are public.
+- The first count after voting closes is final. It is saved and does not change after that.
+- If two or more entries have the same number of votes, they share the place.
+- The organizer can remove an entry or votes that break these rules, and will say why in the issue.
+
+## Questions
+
+Open a normal issue (not an entry) with your question.

@@ -1,0 +1,81 @@
+"""Shared code for the entry check and the vote count. Standard library only."""
+import json
+import os
+import re
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+
+AI_LABELS = {
+    "No AI": "ai:none",
+    "AI-assisted": "ai:assisted",
+    "Mostly AI": "ai:mostly",
+    "Fully AI": "ai:fully",
+}
+AI_NAMES = {
+    "ai:none": "No AI",
+    "ai:assisted": "AI-assisted",
+    "ai:mostly": "Mostly AI",
+    "ai:fully": "Fully AI",
+}
+
+
+def load_awards() -> dict:
+    return json.loads((ROOT / "awards.json").read_text())
+
+
+def ts(s: str) -> datetime:
+    """Parse an ISO time (GitHub uses a Z suffix) to an aware datetime."""
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def now_utc() -> datetime:
+    override = os.environ.get("AWARDS_NOW")  # for tests only
+    return ts(override) if override else datetime.now(timezone.utc)
+
+
+def parse_form(body: str) -> dict:
+    """Read an issue-form body ('### Label' then the value) into {label: value}."""
+    fields: dict = {}
+    for block in re.split(r"^### ", body or "", flags=re.M)[1:]:
+        label, _, value = block.partition("\n")
+        value = value.strip()
+        if value == "_No response_":
+            value = ""
+        fields[label.strip()] = value
+    return fields
+
+
+def ai_label(value: str):
+    for prefix, label in AI_LABELS.items():
+        if value.startswith(prefix):
+            return label
+    return None
+
+
+def _request(method: str, url: str, payload=None):
+    token = os.environ["GITHUB_TOKEN"]
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Authorization", f"Bearer {token}")
+    req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("User-Agent", "Claude")
+    if data is not None:
+        req.add_header("Content-Type", "application/json")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        text = r.read().decode()
+    return json.loads(text) if text else None
+
+
+def rest(method: str, path: str, payload=None):
+    return _request(method, f"{API}{path}", payload)
+
+
+def graphql(query: str, **variables):
+    out = _request("POST", f"{API}/graphql", {"query": query, "variables": variables})
+    if out.get("errors"):
+        raise RuntimeError(json.dumps(out["errors"]))
+    return out["data"]

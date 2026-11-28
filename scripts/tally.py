@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Count the votes and write the results pages in docs/.
+
+A vote is a 👍 reaction on the first post of an entry issue. Rules (see RULES.md):
+- only open issues with the `entry` label are on the ballot;
+- only 👍 given while voting is open count;
+- the account must be a user account made before voting opened;
+- one vote per account per category: if an account gives 👍 to more than one entry
+  in a category, only its newest 👍 counts.
+
+count() has no network calls, so tests can call it directly. Anyone can run this
+script with their own token and get the same result:
+    GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/repo python3 scripts/tally.py
+"""
+import html
+import json
+import os
+import sys
+from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import AI_NAMES, ROOT, graphql, load_awards, now_utc, parse_form, ts  # noqa: E402
+
+DOCS = ROOT / "docs"
+FINAL = DOCS / "FINAL"
+
+ISSUES_Q = """
+query($owner:String!, $name:String!, $after:String) {
+  repository(owner:$owner, name:$name) {
+    issues(labels:["entry"], states:OPEN, first:50, after:$after) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number title url body createdAt author { login }
+        labels(first:20) { nodes { name } }
+        reactions(content:THUMBS_UP, first:100) {
+          pageInfo { hasNextPage endCursor }
+          nodes { createdAt user { login createdAt } }
+        }
+      }
+    }
+  }
+}"""
+
+MORE_REACTIONS_Q = """
+query($owner:String!, $name:String!, $number:Int!, $after:String) {
+  repository(owner:$owner, name:$name) {
+    issue(number:$number) {
+      reactions(content:THUMBS_UP, first:100, after:$after) {
+        pageInfo { hasNextPage endCursor }
+        nodes { createdAt user { login createdAt } }
+      }
+    }
+  }
+}"""
+
+
+def fetch(repo: str) -> list:
+    owner, name = repo.split("/")
+    entries, after = [], None
+    while True:
+        page = graphql(ISSUES_Q, owner=owner, name=name, after=after)["repository"]["issues"]
+        for n in page["nodes"]:
+            reactions = list(n["reactions"]["nodes"])
+            info = n["reactions"]["pageInfo"]
+            while info["hasNextPage"]:
+                more = graphql(MORE_REACTIONS_Q, owner=owner, name=name, number=n["number"],
+                               after=info["endCursor"])["repository"]["issue"]["reactions"]
+                reactions += more["nodes"]
+                info = more["pageInfo"]
+            labels = [l["name"] for l in n["labels"]["nodes"]]
+            form = parse_form(n["body"])
+            entries.append({
+                "number": n["number"],
+                "url": n["url"],
+                "game": form.get("Game name") or n["title"].removeprefix("[Entry]").strip(),
+                "credits": form.get("Credits", ""),
+                "download": form.get("Download link", ""),
+                "status": form.get("Status", ""),
+                "author": (n["author"] or {}).get("login", "ghost"),
+                "category": next((l[4:] for l in labels if l.startswith("cat:")), None),
+                "ai": next((l for l in labels if l.startswith("ai:")), None),
+                "reactions": [
+                    {"at": r["createdAt"], "login": r["user"]["login"], "joined": r["user"]["createdAt"]}
+                    for r in reactions if r.get("user")  # bots and deleted accounts have no user
+                ],
+            })
+        if not page["pageInfo"]["hasNextPage"]:
+            return entries
+        after = page["pageInfo"]["endCursor"]
+
+
+def count(entries: list, awards: dict) -> dict:
+    opens, closes = ts(awards["voting_opens"]), ts(awards["voting_closes"])
+    cutoff = ts(awards["voter_account_created_before"])
+    skipped = defaultdict(int)
+    newest = {}  # (category, login) -> (time, entry number)
+    for e in entries:
+        if not e["category"]:
+            continue
+        for r in e["reactions"]:
+            at = ts(r["at"])
+            if at < opens:
+                skipped["before voting opened"] += 1
+            elif at > closes:
+                skipped["after voting closed"] += 1
+            elif ts(r["joined"]) >= cutoff:
+                skipped["account too new"] += 1
+            else:
+                key = (e["category"], r["login"])
+                if key in newest:
+                    skipped["replaced by a newer vote in the same category"] += 1
+                if key not in newest or at > newest[key][0]:
+                    newest[key] = (at, e["number"])
+    votes = defaultdict(list)
+    for (cat, login), (at, number) in newest.items():
+        votes[number].append(login)
+
+    by_cat = {c["slug"]: [] for c in awards["categories"]}
+    for e in entries:
+        if e["category"] in by_cat:
+            by_cat[e["category"]].append({
+                k: e[k] for k in ("number", "url", "game", "credits", "download", "status", "author", "ai")
+            } | {"votes": len(votes[e["number"]]), "voters": sorted(votes[e["number"]])})
+    for rows in by_cat.values():
+        rows.sort(key=lambda r: (-r["votes"], r["game"].lower()))
+        rank = 0
+        for i, r in enumerate(rows):
+            if i == 0 or r["votes"] != rows[i - 1]["votes"]:
+                rank = i + 1
+            r["rank"] = rank  # ties share a rank
+    return {
+        "categories": [{"slug": c["slug"], "name": c["name"], "entries": by_cat[c["slug"]]}
+                       for c in awards["categories"]],
+        "counted_votes": len(newest),
+        "voters": len({login for (_, login) in newest}),
+        "not_counted": dict(skipped),
+    }
+
+
+def phase(awards: dict, now) -> str:
+    if now < ts(awards["voting_opens"]):
+        return "Voting has not opened yet."
+    if now > ts(awards["voting_closes"]):
+        return "Voting is closed. These are the final results."
+    if now > ts(awards["submissions_close"]):
+        return "Entries are closed. Voting is open."
+    return "Entries and voting are open."
+
+
+def md_cell(s: str) -> str:
+    return s.replace("\\", "\\\\").replace("|", "\\|").replace("[", "\\[").replace("]", "\\]").replace("\n", " ")
+
+
+def write_pages(result: dict, awards: dict, now, repo: str) -> None:
+    DOCS.mkdir(exist_ok=True)
+    stamp = now.strftime("%Y-%m-%d %H:%M UTC")
+    status = phase(awards, now)
+    repo_url = f"https://github.com/{repo}"
+    enter_url = f"{repo_url}/issues/new?template=entry.yml"
+    (DOCS / "results.json").write_text(json.dumps(result | {"updated": stamp, "status": status}, indent=2,
+                                                  ensure_ascii=False))
+
+    # Markdown copy of the page (also served as index.md for agents and text readers).
+    md = [f"# {awards['name']}", "",
+          f"{status} Updated {stamp}. Counted votes: {result['counted_votes']} from {result['voters']} accounts.", "",
+          f"Enter a game: {enter_url}  ", f"Rules: {repo_url}/blob/main/RULES.md  ",
+          "Vote: click 👍 on the first post of an entry issue. One vote per GitHub account per category.", ""]
+    for c in result["categories"]:
+        md += [f"## {c['name']}", ""]
+        if not c["entries"]:
+            md += ["No entries yet.", ""]
+            continue
+        md += ["| Rank | Game | Votes | AI use | Entry |", "|---|---|---|---|---|"]
+        for e in c["entries"]:
+            md.append(f"| {e['rank']} | {md_cell(e['game'])} | {e['votes']} | "
+                      f"{AI_NAMES.get(e['ai'], '?')} | [#{e['number']}]({e['url']}) |")
+        md.append("")
+    if result["not_counted"]:
+        md += ["## Reactions not counted", ""] + [f"- {k}: {v}" for k, v in sorted(result["not_counted"].items())] + [""]
+    (DOCS / "index.md").write_text("\n".join(md))
+    (DOCS / "llms.txt").write_text(
+        f"# {awards['name']}\n\n> Open awards for new Atari homebrew games of 2026. AI-made games are welcome. "
+        "People vote with their GitHub accounts: one vote per account per category.\n\n"
+        f"- [Results (markdown)](index.md): live standings\n- [Results (JSON)](results.json)\n"
+        f"- [Rules]({repo_url}/blob/main/RULES.md)\n- [Enter a game]({enter_url})\n")
+
+    e = html.escape
+    sections, empty = [], []
+    for c in result["categories"]:
+        if not c["entries"]:
+            empty.append(c["name"])
+            continue
+        if c["entries"]:
+            rows = "".join(
+                f"<tr class='r{min(x['rank'], 4)}'><td>{x['rank']}</td>"
+                f"<td><a href='{e(x['url'])}'>{e(x['game'])}</a><small>{e(x['credits'])}</small></td>"
+                f"<td class=n>{x['votes']}</td><td><span class='ai {e(x['ai'] or '')}'>"
+                f"{e(AI_NAMES.get(x['ai'], '?'))}</span></td>"
+                f"<td><a class=vote href='{e(x['url'])}'>👍 Vote</a></td></tr>"
+                for x in c["entries"])
+            body = f"<table><tr><th>#</th><th>Game</th><th>Votes</th><th>AI use</th><th></th></tr>{rows}</table>"
+        sections.append(f"<section><h2>{e(c['name'])}</h2>{body}</section>")
+    if not sections:
+        sections.append("<section><h2>No entries yet</h2><p class=empty>Be the first: "
+                        f"<a href='{e(enter_url)}'>enter a game</a>.</p></section>")
+    if empty and len(empty) < len(result["categories"]):
+        sections.append("<section><h2>No entries yet in these categories</h2><p class=empty>" +
+                        " · ".join(e(n) for n in empty) + "</p></section>")
+    page = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(awards['name'])}</title>
+<link rel="alternate" type="text/markdown" href="index.md">
+<style>
+:root{{--bg:#14110f;--fg:#f3ead8;--dim:#a89f8f;--acc:#e8702a;--line:#3a332c}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 ui-monospace,Menlo,monospace}}
+header{{padding:40px 20px 24px;max-width:920px;margin:auto}}
+h1{{margin:0;line-height:1.1;font-size:clamp(28px,6vw,48px);letter-spacing:.02em;
+  background:linear-gradient(#ffd23f 0 25%,#f78c1f 25% 50%,#e8432a 50% 75%,#b0237f 75%);-webkit-background-clip:text;color:transparent}}
+.status{{color:var(--dim)}}nav a{{display:inline-block;margin:12px 12px 0 0;padding:8px 14px;border:2px solid var(--acc);
+  color:var(--fg);text-decoration:none}}nav a:first-child{{background:var(--acc);color:#000}}
+main{{max-width:920px;margin:auto;padding:0 20px 60px}}section{{border-top:1px solid var(--line);padding:8px 0 16px}}
+h2{{font-size:17px;color:var(--acc)}}table{{width:100%;border-collapse:collapse;table-layout:fixed}}th:nth-child(1){{width:2.5em}}th:nth-child(3){{width:5em}}th:nth-child(4){{width:9em}}th:nth-child(5){{width:6em}}td{{overflow-wrap:anywhere}}
+th{{text-align:left;color:var(--dim);font-weight:normal;font-size:13px}}td,th{{padding:6px 8px;vertical-align:top}}
+tr+tr td{{border-top:1px solid var(--line)}}td a{{color:var(--fg)}}td small{{display:block;color:var(--dim);font-size:12px}}
+.n{{font-size:20px;font-weight:bold}}.r1 .n{{color:#ffd23f}}.ai{{font-size:12px;padding:2px 6px;border:1px solid var(--line);white-space:nowrap}}
+.ai\\:fully,.ai\\:mostly{{border-color:#b0237f}}.vote{{white-space:nowrap;text-decoration:none}}.empty{{color:var(--dim)}}.empty a{{color:var(--acc)}}
+footer{{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20px 40px}}
+</style></head><body>
+<header><h1>{e(awards['name'])}</h1>
+<p>New Atari homebrew games of 2026: 2600, 7800, 8-bit/5200, Lynx, Jaguar, ST. AI-made games are welcome.
+One vote per GitHub account per category.</p>
+<p class=status>{e(status)} Entries close Dec 14, voting closes Dec 23 (23:59:59 PT).<br>
+Updated {e(stamp)} · {result['counted_votes']} votes from {result['voters']} accounts</p>
+<nav><a href="{e(enter_url)}">Enter a game</a><a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
+<a href="{e(repo_url)}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
+<main>{''.join(sections)}</main>
+<footer>To vote, open an entry and click 👍 on its first post. Your newest 👍 in a category is your vote.
+The count is public and anyone can run it again: <code>scripts/tally.py</code>.
+Not part of, and not endorsed by, Atari, AtariAge or ZeroPage Homebrew.</footer>
+</body></html>
+"""
+    (DOCS / "index.html").write_text(page)
+
+
+def main() -> None:
+    awards = load_awards()
+    now = now_utc()
+    if FINAL.exists():
+        print("Final results are already written; nothing to do.")
+        return
+    repo = os.environ["GITHUB_REPOSITORY"]
+    entries = fetch(repo)
+    result = count(entries, awards)
+    write_pages(result, awards, now, repo)
+    if now > ts(awards["voting_closes"]):
+        FINAL.write_text(f"Final count made {now.isoformat()}\n")
+    print(json.dumps({k: result[k] for k in ("counted_votes", "voters", "not_counted")}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

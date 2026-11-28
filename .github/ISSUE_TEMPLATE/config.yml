@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Rules
+    url: https://github.com/titojankowski/open-homebrew-awards/blob/main/RULES.md
+    about: Read the rules before you enter or vote.

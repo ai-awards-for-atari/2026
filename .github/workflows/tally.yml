@@ -1,0 +1,28 @@
+name: Count votes
+on:
+  schedule:
+    - cron: "17 * * * *"   # every hour
+  issues:
+    types: [labeled, closed, reopened]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: read
+concurrency:
+  group: tally
+  cancel-in-progress: false
+jobs:
+  tally:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/tally.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Save results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || { git commit -m "Count votes" && git pull --rebase && git push; }
