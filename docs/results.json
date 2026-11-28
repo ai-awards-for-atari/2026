@@ -109,11 +109,12 @@
           "url": "https://github.com/ai-awards-for-atari/2026/issues/1",
           "game": "Trim the Tree",
           "credits": "Idea and direction: Tito Jankowski. Code, art and music arrangement: Claude (Anthropic). Music: \"O Tannenbaum\" (traditional).",
-          "download": "https://github.com/titojankowski/trim-the-tree/releases/tag/v0.1",
+          "download": "https://github.com/titojankowski/trim-the-tree/releases/tag/v0.2",
           "status": "WIP (work in progress)",
           "author": "titojankowski",
           "ai": "ai:fully",
           "image": "https://raw.githubusercontent.com/titojankowski/trim-the-tree/main/media/finale.png",
+          "play": "play/a8/?game=..%2F..%2Fgames%2F1%2Ftrimtree.xex&title=Trim+the+Tree&entry=1",
           "votes": 0,
           "voters": [],
           "rank": 1
@@ -169,6 +170,6 @@
   "counted_votes": 0,
   "voters": 0,
   "not_counted": {},
-  "updated": "2026-11-28 16:11 UTC",
+  "updated": "2026-11-28 17:32 UTC",
   "status": "Entries are open. Voting opens when entries close; until then, entries are locked."
 }
