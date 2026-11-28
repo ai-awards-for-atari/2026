@@ -113,6 +113,7 @@
           "status": "WIP (work in progress)",
           "author": "titojankowski",
           "ai": "ai:fully",
+          "image": "https://raw.githubusercontent.com/titojankowski/trim-the-tree/main/media/finale.png",
           "votes": 0,
           "voters": [],
           "rank": 1
@@ -168,6 +169,6 @@
   "counted_votes": 0,
   "voters": 0,
   "not_counted": {},
-  "updated": "2026-11-28 08:26 UTC",
-  "status": "Entries are open. Voting opens when entries close."
+  "updated": "2026-11-28 08:29 UTC",
+  "status": "Entries are open. Voting opens when entries close; until then, entries are locked."
 }
