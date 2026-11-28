@@ -195,6 +195,16 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
         f"- [Rules]({repo_url}/blob/main/RULES.md)\n- [Enter a game]({enter_url})\n")
 
     e = html.escape
+    bd = awards.get("buttondown", "")
+    signup = ""
+    if bd and now < ts(awards["voting_opens"]):
+        signup = (f'<form class=signup action="https://buttondown.com/api/emails/embed-subscribe/{e(bd)}" '
+                  'method="post" target="_blank">'
+                  '<label for=bd-email>📬 Get an email when voting opens (Dec 15):</label>'
+                  '<span><input type=email name=email id=bd-email placeholder="you@example.com" required>'
+                  '<button type=submit>Notify me</button></span>'
+                  '<small>One email when voting opens, one on the last day. Nothing else. '
+                  'Unsubscribe any time.</small></form>')
     sections, empty = [], []
     for c in result["categories"]:
         if not c["entries"]:
@@ -235,6 +245,11 @@ tr+tr td{{border-top:1px solid var(--line)}}td a{{color:var(--fg)}}td small{{dis
 .n{{font-size:20px;font-weight:bold}}.r1 .n{{color:#ffd23f}}.ai{{font-size:12px;padding:2px 6px;border:1px solid var(--line);white-space:nowrap}}
 .ai\\:fully,.ai\\:mostly{{border-color:#b0237f}}.vote{{white-space:nowrap;text-decoration:none}}.empty{{color:var(--dim)}}.empty a{{color:var(--acc)}}
 .shot{{display:block;width:100%;max-width:320px;margin-bottom:6px;border:1px solid var(--line);image-rendering:pixelated}}
+.signup{{margin:18px 0 4px;padding:14px;border:2px solid var(--acc);max-width:560px}}
+.signup label{{display:block;margin-bottom:8px}}.signup span{{display:flex;gap:8px}}
+.signup input{{flex:1;padding:8px;font:inherit;background:#000;color:var(--fg);border:1px solid var(--line)}}
+.signup button{{padding:8px 14px;font:inherit;background:var(--acc);color:#000;border:0;cursor:pointer}}
+.signup small{{display:block;margin-top:8px;color:var(--dim);font-size:12px}}
 footer{{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20px 40px}}
 </style></head><body>
 <header><img class=logo src="logo.svg" alt="" width="84" height="88"><h1>{e(awards['name'])}</h1>
@@ -243,6 +258,7 @@ footer{{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20
 <p class=status>{e(status)}<br>
 <b>Entries:</b> now to Dec 14 · <b>Voting:</b> Dec 15 to Dec 23 (Pacific time)<br>
 Updated {e(stamp)} · {result['counted_votes']} votes from {result['voters']} accounts</p>
+{signup}
 <nav><a href="{e(enter_url)}">Enter a game</a><a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
 <a href="{e(repo_url)}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
 <main>{''.join(sections)}</main>

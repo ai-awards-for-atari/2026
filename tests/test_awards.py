@@ -203,6 +203,7 @@ class Tally(unittest.TestCase):
             finally:
                 tally.DOCS = old
         self.assertIn("Play", before)
+        self.assertNotIn("Notify me", before)  # no newsletter set in awards.json yet
         self.assertNotIn("👍 Vote", before)
         self.assertIn("👍 Vote", during)
 
