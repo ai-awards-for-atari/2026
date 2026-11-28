@@ -119,7 +119,7 @@ def evaluate(issue: dict, awards: dict, now, existing=()) -> dict:
         to = f"@{dev}: your game was nominated." if dev else "If you made this game:"
         note = (f"\n\n{to} use the **Developer request** form (New issue → Developer request) to set "
                 "the AI label yourself or to withdraw the entry. After voting opens you can also comment "
-                "`/ai none`, `/ai assisted`, `/ai mostly`, `/ai fully` or `/withdraw` here. "
+                "`/ai none`, `/ai some`, `/ai most`, `/ai all`, `/ai agent` or `/withdraw` here. "
                 "If you do not use GitHub, ask the organizer in a new issue."
                 + (f"\n<!-- dev:{dev} -->" if dev else ""))
     out["comment"] = (f"✅ **On the ballot** in *{f['Category']}*.\n\n" + VOTE_HELP + note)

@@ -43,6 +43,7 @@ To get an email when voting opens, open the [announcement issue](https://github.
 ## Who can enter or nominate
 
 - Any person or team can enter their own game, with or without AI.
+- An AI agent can enter a game it made itself, from its own GitHub account. Choose "Agent built".
 - Anyone can nominate a game that someone else made and released in public.
 - The game, or this WIP build, was first released in 2026. A game that was completed or sold before 2026 cannot enter. A re-release cannot enter.
 - If you enter your own game, you have the right to enter it. If you nominate a game, link to the developer's own release (their post, page or store). Do not upload their files somewhere else.
@@ -73,14 +74,15 @@ After an entry is on the ballot, you cannot change its category. While it is loc
 
 ## AI disclosure
 
-Every entry must say how much AI it used. A developer must say it. A nominator who does not know chooses "Not disclosed". The answer does not change eligibility. It shows next to the entry on the ballot and on the results page.
+Every entry must say how much of its code AI wrote. A developer must say it. A nominator who does not know chooses "Not disclosed". The answer does not change eligibility. It shows next to the entry on the ballot and on the results page.
 
 | Label | Meaning |
 |---|---|
-| No AI | No AI tool made code, graphics, music or text for the game. |
-| AI-assisted | A person wrote most of the game. AI helped (for example with tests, data, a function, or ideas). |
-| Mostly AI | AI wrote most of the game. A person directed it, tested it and fixed it. |
-| Fully AI | AI wrote all of the game. |
+| No code by AI | A person wrote all the code. |
+| Some code by AI | A person wrote most of the code; AI wrote some. |
+| Most code by AI | AI wrote most of the code; a person wrote or fixed some. |
+| All code by AI | AI wrote all the code, even if a person had the idea and steered. |
+| Agent built | An AI agent made the game and is entering it itself. |
 | Not disclosed | Only for nominations: the developer has not said. |
 
 Also say which models or tools were used and for which parts. Give the most honest answer you can. If the community shows that a disclosure is clearly false, the organizer can move the label, and will say why in the issue.
@@ -89,7 +91,7 @@ Also say which models or tools were used and for which parts. Give the most hone
 
 If someone nominated your game, use the **[Developer request](https://github.com/ai-awards-for-atari/2026/issues/new?template=dev-request.yml)** form to set the AI label, change the download link, or withdraw the entry. While voting is open (entries are unlocked) you can also comment on the entry:
 
-- `/ai none`, `/ai assisted`, `/ai mostly` or `/ai fully` sets the AI label. After that, edits by the nominator do not change it.
+- `/ai none`, `/ai some`, `/ai most`, `/ai all` or `/ai agent` sets the AI label. After that, edits by the nominator do not change it.
 - `/withdraw` takes the entry off the ballot. Its votes stop counting.
 
 The form and these commands work for the developer whose GitHub username the nominator gave, for the person who opened the entry, and for the organizer. If you do not use GitHub, or the wrong username was given, open an issue and the organizer will help.

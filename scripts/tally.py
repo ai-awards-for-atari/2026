@@ -304,7 +304,7 @@ h2{{font-size:17px;color:var(--acc)}}table{{width:100%;border-collapse:collapse;
 th{{text-align:left;color:var(--dim);font-weight:normal;font-size:13px}}td,th{{padding:6px 8px;vertical-align:top}}
 tr+tr td{{border-top:1px solid var(--line)}}td a{{color:var(--fg)}}td small{{display:block;color:var(--dim);font-size:12px}}
 .n{{font-size:20px;font-weight:bold}}.r1 .n{{color:#ffd23f}}.ai{{font-size:12px;padding:2px 6px;border:1px solid var(--line);white-space:nowrap}}
-.ai\\:fully,.ai\\:mostly{{border-color:#b0237f}}.vote{{white-space:nowrap;text-decoration:none}}.empty{{color:var(--dim)}}.empty a{{color:var(--acc)}}
+.ai\\:all,.ai\\:most,.ai\\:agent{{border-color:#b0237f}}.vote{{white-space:nowrap;text-decoration:none}}.empty{{color:var(--dim)}}.empty a{{color:var(--acc)}}
 .shot{{display:block;width:100%;max-width:320px;margin-bottom:6px;border:1px solid var(--line);image-rendering:pixelated}}
 .signup{{margin:18px 0 4px;padding:14px;border:2px solid var(--acc);max-width:560px}}
 .signup label{{display:block;margin-bottom:8px}}.signup span{{display:flex;gap:8px}}

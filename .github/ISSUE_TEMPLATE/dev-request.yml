@@ -20,10 +20,11 @@ body:
     attributes:
       label: Request
       options:
-        - "AI use: No AI"
-        - "AI use: AI-assisted"
-        - "AI use: Mostly AI"
-        - "AI use: Fully AI"
+        - "AI use: No code by AI"
+        - "AI use: Some code by AI"
+        - "AI use: Most code by AI"
+        - "AI use: All code by AI"
+        - "AI use: Agent built"
         - "New download link"
         - "Withdraw the entry"
     validations:

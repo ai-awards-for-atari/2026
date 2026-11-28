@@ -27,7 +27,7 @@ def body(**over):
         "Download link": "https://example.com/robo.bin",
         "Source code link (optional)": "_No response_",
         "Tested on": "Stella 7",
-        "AI use": "Mostly AI (AI wrote most of it, a person directed and fixed it)",
+        "AI use": "Most code by AI",
         "How you used AI": "Claude wrote the kernel.",
         "About the game": "A duck.",
         "Confirm": "- [X] a\n- [X] b\n- [X] c",
@@ -51,7 +51,7 @@ class CheckEntry(unittest.TestCase):
 
     def test_good_entry_goes_on_ballot(self):
         r = check_entry.evaluate(issue(), AW, NOW)
-        self.assertEqual(r["add"], ["entry", "cat:2600-original", "ai:mostly"])
+        self.assertEqual(r["add"], ["entry", "cat:2600-original", "ai:most"])
         self.assertIn("entry-pending", r["remove"])
         self.assertFalse(r["close"])
 
@@ -77,16 +77,16 @@ class CheckEntry(unittest.TestCase):
         self.assertIn("entry", r["add"])
 
     def test_category_locked_after_accept(self):
-        i = issue(labels=("entry", "cat:2600-original", "ai:mostly"), Category="Atari 2600 Game (Port)")
+        i = issue(labels=("entry", "cat:2600-original", "ai:most"), Category="Atari 2600 Game (Port)")
         r = check_entry.evaluate(i, AW, NOW)
         self.assertNotIn("cat:2600-port", r["add"])
         self.assertIn("cannot change", r["comment"])
 
     def test_ai_label_can_be_corrected(self):
-        i = issue(labels=("entry", "cat:2600-original", "ai:mostly"), **{"AI use": "Fully AI (AI wrote all of it)"})
+        i = issue(labels=("entry", "cat:2600-original", "ai:most"), **{"AI use": "All code by AI"})
         r = check_entry.evaluate(i, AW, NOW)
-        self.assertEqual(r["add"], ["ai:fully"])
-        self.assertEqual(r["remove"], ["ai:mostly"])
+        self.assertEqual(r["add"], ["ai:all"])
+        self.assertEqual(r["remove"], ["ai:most"])
 
     def test_developer_cannot_hide_ai(self):
         r = check_entry.evaluate(issue(**{"AI use": "Not disclosed (only for a nomination, when the developer has not said)"}), AW, NOW)
@@ -257,8 +257,8 @@ class Commands(unittest.TestCase):
         return {"user": {"login": login}, "body": body, "author_association": assoc}
 
     def test_named_developer_sets_ai(self):
-        r = commands.decide(self.ISSUE, self.c("real-dev", "/ai mostly"), self.BOT)
-        self.assertEqual(r["add"], ["ai:mostly", "ai-confirmed"])
+        r = commands.decide(self.ISSUE, self.c("real-dev", "/ai most"), self.BOT)
+        self.assertEqual(r["add"], ["ai:most", "ai-confirmed"])
         self.assertEqual(r["remove"], ["ai:undisclosed"])
 
     def test_stranger_refused(self):
@@ -271,14 +271,20 @@ class Commands(unittest.TestCase):
         self.assertTrue(commands.decide(self.ISSUE, self.c("nominator", "/withdraw"), self.BOT)["close"])
 
     def test_request_form(self):
-        f = {"Entry number": "#12", "Request": "AI use: Mostly AI"}
-        self.assertEqual(commands.request_to_command(f), (12, "/ai mostly"))
+        f = {"Entry number": "#12", "Request": "AI use: Most code by AI"}
+        self.assertEqual(commands.request_to_command(f), (12, "/ai most"))
         f = {"Entry number": "12", "Request": "New download link",
              'New download link (only for "New download link")': "https://x/y.xex"}
         self.assertEqual(commands.request_to_command(f), (12, "/link https://x/y.xex"))
         r = commands.decide(self.ISSUE, self.c("nominator", "/link https://x/y.xex"), self.BOT)
         self.assertEqual(r["link"], "https://x/y.xex")
         self.assertIsNone(commands.request_to_command({"Entry number": "", "Request": "Withdraw the entry"})[0])
+
+    def test_agent_label(self):
+        r = commands.decide(self.ISSUE, self.c("real-dev", "/ai agent"), self.BOT)
+        self.assertEqual(r["add"], ["ai:agent", "ai-confirmed"])
+        self.assertEqual(check_entry.evaluate(issue(**{"AI use": "Agent built (an AI agent made this game and is entering it)"}),
+                                              AW, NOW)["add"][2], "ai:agent")
 
     def test_bad_level_and_plain_comment(self):
         self.assertIn("Use `/ai", commands.decide(self.ISSUE, self.c("real-dev", "/ai lots"), self.BOT)["reply"])

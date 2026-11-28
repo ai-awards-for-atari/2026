@@ -3,7 +3,7 @@
 
 Two ways in:
 - a comment on the entry (works while the entry is unlocked, during voting):
-    /ai none | assisted | mostly | fully   set the AI label (and lock it against edits)
+    /ai none | some | most | all | agent   set the AI label (and lock it against edits)
     /withdraw                              take the entry off the ballot
 - a "Developer request" issue (works any time, also while entries are locked before voting):
     the same, plus a new download link.
@@ -22,7 +22,7 @@ from check_entry import DEV_MARK, MARK  # noqa: E402
 from common import AI_NAMES, parse_form, rest  # noqa: E402
 
 CMD = re.compile(r"^\s*/(ai|withdraw|link)\b[ \t]*(\S*)", re.I | re.M)
-LEVELS = {"none": "ai:none", "assisted": "ai:assisted", "mostly": "ai:mostly", "fully": "ai:fully"}
+LEVELS = {"none": "ai:none", "some": "ai:some", "most": "ai:most", "all": "ai:all", "agent": "ai:agent"}
 STAFF = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 
@@ -57,7 +57,7 @@ def decide(issue: dict, comment: dict, bot_body: str) -> dict:
         return out
     level = LEVELS.get(m.group(2).lower())
     if not level:
-        out["reply"] = "Use `/ai none`, `/ai assisted`, `/ai mostly` or `/ai fully`."
+        out["reply"] = "Use `/ai none`, `/ai some`, `/ai most`, `/ai all` or `/ai agent`."
         return out
     out["add"] = [level, "ai-confirmed"]
     out["remove"] = [l for l in labels if l.startswith("ai:") and l != level]
@@ -72,7 +72,8 @@ def request_to_command(form: dict):
         return None, "Give the entry number (for example 12)."
     req = form.get("Request", "")
     if req.startswith("AI use: "):
-        level = {"No AI": "none", "AI-assisted": "assisted", "Mostly AI": "mostly", "Fully AI": "fully"}.get(req[8:])
+        level = {"No code by AI": "none", "Some code by AI": "some", "Most code by AI": "most",
+                 "All code by AI": "all", "Agent built": "agent"}.get(req[8:])
         return int(m.group()), f"/ai {level}"
     if req == "New download link":
         return int(m.group()), "/link " + form.get('New download link (only for "New download link")', "").strip()

@@ -10,17 +10,19 @@ ROOT = Path(__file__).resolve().parent.parent
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 
 AI_LABELS = {
-    "No AI": "ai:none",
-    "AI-assisted": "ai:assisted",
-    "Mostly AI": "ai:mostly",
-    "Fully AI": "ai:fully",
+    "No code by AI": "ai:none",
+    "Some code by AI": "ai:some",
+    "Most code by AI": "ai:most",
+    "All code by AI": "ai:all",
+    "Agent built": "ai:agent",
     "Not disclosed": "ai:undisclosed",
 }
 AI_NAMES = {
-    "ai:none": "No AI",
-    "ai:assisted": "AI-assisted",
-    "ai:mostly": "Mostly AI",
-    "ai:fully": "Fully AI",
+    "ai:none": "No code by AI",
+    "ai:some": "Some code by AI",
+    "ai:most": "Most code by AI",
+    "ai:all": "All code by AI",
+    "ai:agent": "Agent built",
     "ai:undisclosed": "Not disclosed",
 }
 

@@ -136,12 +136,13 @@ body:
     id: ai
     attributes:
       label: AI use
-      description: Developers must tell us. It does not change eligibility. It shows next to the entry. If you nominate someone else's game and they have not said, choose "Not disclosed".
+      description: How much of the code AI wrote. Developers must tell us. It does not change eligibility; it shows next to the entry. If you nominate someone else's game and they have not said, choose "Not disclosed".
       options:
-        - "No AI"
-        - "AI-assisted (a person wrote most of it, AI helped)"
-        - "Mostly AI (AI wrote most of it, a person directed and fixed it)"
-        - "Fully AI (AI wrote all of it)"
+        - "No code by AI"
+        - "Some code by AI"
+        - "Most code by AI"
+        - "All code by AI"
+        - "Agent built (an AI agent made this game and is entering it)"
         - "Not disclosed (only for a nomination, when the developer has not said)"
     validations:
       required: true
