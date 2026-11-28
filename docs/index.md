@@ -1,6 +1,6 @@
 # Open Homebrew Awards 2026
 
-Voting has not opened yet. Updated 2026-11-28 07:05 UTC. Counted votes: 0 from 0 accounts.
+Voting has not opened yet. Updated 2026-11-28 07:03 UTC. Counted votes: 0 from 0 accounts.
 
 Enter a game: https://github.com/titojankowski/open-homebrew-awards/issues/new?template=entry.yml  
 Rules: https://github.com/titojankowski/open-homebrew-awards/blob/main/RULES.md  
