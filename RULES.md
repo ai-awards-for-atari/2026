@@ -14,12 +14,15 @@ All times are US Pacific (PT).
 
 | What | When |
 |---|---|
-| Voting opens | **November 28, 2026, 00:00:00** |
+| Entries open | **November 28, 2026** |
 | Entries close | **December 14, 2026, 23:59:59** |
+| Voting opens | **December 15, 2026, 00:00:00** (the moment entries close) |
 | Voting closes | **December 23, 2026, 23:59:59** |
 | Final count | Within one hour after voting closes |
 
-Voting and entries are open at the same time until December 14. A new entry can get votes from the moment it is on the ballot.
+**Voting does not open until entries close.** First everyone enters and plays; then, from the end of December 14 to December 23, everyone votes on the full list. A 👍 given before voting opens does not count. If you gave one early, remove it and give it again after voting opens.
+
+To get an email when voting opens, open the [announcement issue](https://github.com/ai-awards-for-atari/2026/issues?q=is%3Aissue+label%3Aannouncement) and click **Subscribe**. GitHub sends you an email when the organizer posts "voting is open" there.
 
 ## Definitions
 

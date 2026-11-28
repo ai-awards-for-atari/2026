@@ -139,8 +139,8 @@ class Tally(unittest.TestCase):
 
     def test_newest_vote_in_category_wins(self):
         r, rows = self.run_count([
-            entry(1, "2600-original", ("ann", "2026-11-29T00:00:00Z", OLD)),
-            entry(2, "2600-original", ("ann", "2026-12-01T00:00:00Z", OLD), ("bob", "2026-11-29T00:00:00Z", OLD)),
+            entry(1, "2600-original", ("ann", "2026-12-16T00:00:00Z", OLD)),
+            entry(2, "2600-original", ("ann", "2026-12-17T00:00:00Z", OLD), ("bob", "2026-12-16T00:00:00Z", OLD)),
         ])
         self.assertEqual(rows[1]["votes"], 0)
         self.assertEqual(rows[2]["votes"], 2)
@@ -149,17 +149,17 @@ class Tally(unittest.TestCase):
 
     def test_one_vote_per_category_not_overall(self):
         _, rows = self.run_count([
-            entry(1, "2600-original", ("ann", "2026-11-29T00:00:00Z", OLD)),
-            entry(2, "7800-original", ("ann", "2026-11-29T00:00:00Z", OLD)),
+            entry(1, "2600-original", ("ann", "2026-12-16T00:00:00Z", OLD)),
+            entry(2, "7800-original", ("ann", "2026-12-16T00:00:00Z", OLD)),
         ])
         self.assertEqual((rows[1]["votes"], rows[2]["votes"]), (1, 1))
 
     def test_window_and_account_age(self):
         r, rows = self.run_count([entry(
             1, "lynx-all",
-            ("early", "2026-11-28T07:59:59Z", OLD),          # 23:59:59 PT Nov 27: too early
-            ("ok", "2026-11-28T08:00:00Z", OLD),             # 00:00 PT Nov 28: counts
-            ("new", "2026-12-01T00:00:00Z", "2026-11-28T09:00:00Z"),
+            ("early", "2026-12-15T07:59:59Z", OLD),          # 23:59:59 PT Dec 14: too early
+            ("ok", "2026-12-15T08:00:00Z", OLD),             # 00:00 PT Dec 15: counts
+            ("new", "2026-12-16T00:00:00Z", "2026-11-28T09:00:00Z"),
             ("ok2", "2026-12-24T07:59:59Z", OLD),            # 23:59:59 PT Dec 23: counts
             ("late", "2026-12-24T08:00:00Z", OLD),
         )])
@@ -168,8 +168,8 @@ class Tally(unittest.TestCase):
 
     def test_ties_share_rank(self):
         _, rows = self.run_count([
-            entry(1, "jaguar-all", ("a", "2026-11-29T00:00:00Z", OLD)),
-            entry(2, "jaguar-all", ("b", "2026-11-29T00:00:00Z", OLD)),
+            entry(1, "jaguar-all", ("a", "2026-12-16T00:00:00Z", OLD)),
+            entry(2, "jaguar-all", ("b", "2026-12-16T00:00:00Z", OLD)),
             entry(3, "jaguar-all"),
         ])
         self.assertEqual([rows[1]["rank"], rows[2]["rank"], rows[3]["rank"]], [1, 1, 3])
@@ -189,6 +189,32 @@ class Tally(unittest.TestCase):
                 tally.DOCS = old
         self.assertNotIn("<script>x", html)
         self.assertIn("\\|", md)
+
+    def test_vote_buttons_only_while_voting(self):
+        r = tally.count([entry(1, "st-all")], AW)
+        with tempfile.TemporaryDirectory() as d:
+            old = tally.DOCS
+            tally.DOCS = Path(d)
+            try:
+                tally.write_pages(r, AW, ts("2026-12-01T00:00:00Z"), "o/r")
+                before = (Path(d) / "index.html").read_text()
+                tally.write_pages(r, AW, ts("2026-12-16T00:00:00Z"), "o/r")
+                during = (Path(d) / "index.html").read_text()
+            finally:
+                tally.DOCS = old
+        self.assertIn("Play", before)
+        self.assertIn("Email me when voting opens", before)
+        self.assertNotIn("👍 Vote", before)
+        self.assertIn("👍 Vote", during)
+        self.assertNotIn("Email me", during)
+
+
+class Announce(unittest.TestCase):
+    def test_notes_timing(self):
+        import announce
+        ns = announce.notes(AW, "s", "e")
+        self.assertEqual(ns[0][1], ts("2026-12-15T08:00:00Z"))
+        self.assertEqual(ns[1][1], ts("2026-12-23T07:59:59Z"))
 
 
 class Commands(unittest.TestCase):

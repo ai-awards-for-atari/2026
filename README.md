@@ -15,9 +15,13 @@ People vote with their GitHub accounts: **one vote per account in each category*
 
 | What | When (US Pacific) |
 |---|---|
-| Voting opens | November 28, 2026, 00:00 |
+| Entries open | Now |
 | Entries close | December 14, 2026, 23:59:59 |
+| Voting opens | When entries close (the end of December 14) |
 | Voting closes | December 23, 2026, 23:59:59 |
+
+**Voting is not open yet.** A 👍 given before the end of December 14 does not count.
+**[Get an email when voting opens](https://github.com/ai-awards-for-atari/2026/issues?q=is%3Aissue+label%3Aannouncement)**: open that issue and click **Subscribe**.
 
 ## Enter or nominate
 
@@ -29,8 +33,10 @@ A bot checks the entry and puts it on the ballot.
 
 ## Vote
 
-Open an [entry](https://github.com/ai-awards-for-atari/2026/issues?q=is%3Aissue+is%3Aopen+label%3Aentry)
+From the end of December 14 to December 23 (Pacific time): open an
+[entry](https://github.com/ai-awards-for-atari/2026/issues?q=is%3Aissue+is%3Aopen+label%3Aentry)
 and click **👍** on its first post. In each category, your newest 👍 is your vote.
+A 👍 given before voting opens does not count, so give it again (remove it and add it) after voting opens.
 Your GitHub account must be older than November 28, 2026.
 
 ## Why
@@ -51,6 +57,7 @@ Not part of, and not endorsed by, Atari, AtariAge or ZeroPage Homebrew.
 | [.github/ISSUE_TEMPLATE/entry.yml](.github/ISSUE_TEMPLATE/entry.yml) | Entry form (made by `scripts/build_form.py`) |
 | [scripts/check_entry.py](scripts/check_entry.py) | Checks each entry, adds labels, replies |
 | [scripts/commands.py](scripts/commands.py) | `/ai` and `/withdraw` comments from developers |
+| [scripts/announce.py](scripts/announce.py) | Posts "voting is open" and "last day" on the announcement issue (emails subscribers) |
 | [scripts/tally.py](scripts/tally.py) | Counts 👍 votes every hour and writes [docs/](docs/) |
 | [scripts/setup.sh](scripts/setup.sh) | One-time setup: labels and GitHub Pages |
 

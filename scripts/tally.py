@@ -139,12 +139,10 @@ def count(entries: list, awards: dict) -> dict:
 
 def phase(awards: dict, now) -> str:
     if now < ts(awards["voting_opens"]):
-        return "Voting has not opened yet."
+        return "Entries are open. Voting opens when entries close."
     if now > ts(awards["voting_closes"]):
         return "Voting is closed. These are the final results."
-    if now > ts(awards["submissions_close"]):
-        return "Entries are closed. Voting is open."
-    return "Entries and voting are open."
+    return "Entries are closed. Voting is open."
 
 
 def md_cell(s: str) -> str:
@@ -157,6 +155,8 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
     status = phase(awards, now)
     repo_url = f"https://github.com/{repo}"
     enter_url = f"{repo_url}/issues/new?template=entry.yml"
+    notify_url = f"{repo_url}/issues?q=is%3Aissue+label%3Aannouncement"
+    voting = ts(awards["voting_opens"]) <= now <= ts(awards["voting_closes"])
     (DOCS / "results.json").write_text(json.dumps(result | {"updated": stamp, "status": status}, indent=2,
                                                   ensure_ascii=False))
 
@@ -164,7 +164,9 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
     md = [f"# {awards['name']}", "",
           f"{status} Updated {stamp}. Counted votes: {result['counted_votes']} from {result['voters']} accounts.", "",
           f"Enter a game: {enter_url}  ", f"Rules: {repo_url}/blob/main/RULES.md  ",
-          "Vote: click 👍 on the first post of an entry issue. One vote per GitHub account per category.", ""]
+          "Voting opens when entries close (December 15, 2026, 00:00 PT) and closes December 23, 2026, 23:59:59 PT. "
+          "Then vote by clicking 👍 on the first post of an entry issue. One vote per GitHub account per category. "
+          f"Get an email when voting opens: subscribe to {notify_url}", ""]
     for c in result["categories"]:
         md += [f"## {c['name']}", ""]
         if not c["entries"]:
@@ -196,7 +198,7 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
                 f"<td><a href='{e(x['url'])}'>{e(x['game'])}</a><small>{e(x['credits'])}</small></td>"
                 f"<td class=n>{x['votes']}</td><td><span class='ai {e(x['ai'] or '')}'>"
                 f"{e(AI_NAMES.get(x['ai'], '?'))}</span></td>"
-                f"<td><a class=vote href='{e(x['url'])}'>👍 Vote</a></td></tr>"
+                f"<td><a class=vote href='{e(x['url'])}'>{'👍 Vote' if voting else '▶ Play'}</a></td></tr>"
                 for x in c["entries"])
             body = f"<table><tr><th>#</th><th>Game</th><th>Votes</th><th>AI use</th><th></th></tr>{rows}</table>"
         sections.append(f"<section><h2>{e(c['name'])}</h2>{body}</section>")
@@ -230,12 +232,14 @@ footer{{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20
 <header><img class=logo src="logo.svg" alt="" width="84" height="88"><h1>{e(awards['name'])}</h1>
 <p>New Atari homebrew games of 2026. Made with AI, or without.<br>
 2600, 7800, 8-bit/5200, Lynx, Jaguar, ST. One vote per GitHub account per category.</p>
-<p class=status>{e(status)} Entries close Dec 14, voting closes Dec 23 (23:59:59 PT).<br>
+<p class=status>{e(status)}<br>
+<b>Entries:</b> now to Dec 14 · <b>Voting:</b> Dec 15 to Dec 23 (Pacific time)<br>
 Updated {e(stamp)} · {result['counted_votes']} votes from {result['voters']} accounts</p>
-<nav><a href="{e(enter_url)}">Enter a game</a><a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
+<nav><a href="{e(enter_url)}">Enter a game</a>{'' if voting or now > ts(awards['voting_closes']) else f'<a href="{e(notify_url)}">📬 Email me when voting opens</a>'}<a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
 <a href="{e(repo_url)}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
 <main>{''.join(sections)}</main>
-<footer>To vote, open an entry and click 👍 on its first post. Your newest 👍 in a category is your vote.
+<footer>From Dec 15 to Dec 23, vote by opening an entry and clicking 👍 on its first post. A 👍 given before
+voting opens does not count. Your newest 👍 in a category is your vote.
 The count is public and anyone can run it again: <code>scripts/tally.py</code>.
 Not part of, and not endorsed by, Atari, AtariAge or ZeroPage Homebrew.</footer>
 </body></html>

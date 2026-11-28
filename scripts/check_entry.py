@@ -16,6 +16,12 @@ from common import ai_label, list_entries, load_awards, norm, now_utc, parse_for
 MARK = "<!-- open-homebrew-awards:check -->"
 DEV_MARK = re.compile(r"<!-- dev:([A-Za-z0-9-]{1,39}) -->")
 NOMINATE = "I am nominating"
+VOTE_HELP = ("**Voting opens when entries close: December 15, 2026 at 00:00 PT (the end of December 14), "
+             "and closes December 23, 2026 at 23:59:59 PT.** Then, to vote for this entry, click 👍 on the "
+             "first post of this issue. A 👍 given before voting opens does not count. Each GitHub account "
+             "has one vote in each category; if you 👍 more than one entry in a category, only your newest "
+             "👍 counts. To get an email when voting opens, subscribe to the announcement issue "
+             "(label `announcement`).")
 
 
 def evaluate(issue: dict, awards: dict, now, existing=()) -> dict:
@@ -114,11 +120,7 @@ def evaluate(issue: dict, awards: dict, now, existing=()) -> dict:
                 "to set the AI label yourself, or `/withdraw` to take the entry off the ballot. "
                 "If you do not use GitHub, ask the organizer in a new issue."
                 + (f"\n<!-- dev:{dev} -->" if dev else ""))
-    out["comment"] = (f"✅ **On the ballot** in *{f['Category']}*.\n\n"
-                      "To vote for this entry, click 👍 on the first post of this issue. "
-                      "Each GitHub account has one vote in each category; if you 👍 more than one "
-                      "entry in a category, only your newest 👍 counts. Voting closes "
-                      "December 23, 2026 at 23:59:59 PT." + note)
+    out["comment"] = (f"✅ **On the ballot** in *{f['Category']}*.\n\n" + VOTE_HELP + note)
     return out
 
 
