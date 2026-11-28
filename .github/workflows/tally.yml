@@ -4,6 +4,9 @@ on:
     - cron: "17 * * * *"   # every hour
   issues:
     types: [labeled, closed, reopened]
+  workflow_run:   # right after the bot accepts an entry or handles a request
+    workflows: ["Check entry", "Entry commands"]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: write

@@ -209,6 +209,13 @@ class Tally(unittest.TestCase):
         self.assertNotIn("Email me", during)
 
 
+class Images(unittest.TestCase):
+    def test_first_image(self):
+        self.assertEqual(tally.first_image("hi ![a](https://x/a.png) ![b](https://x/b.png)"), "https://x/a.png")
+        self.assertEqual(tally.first_image('<img width=3 src="https://x/c.gif">'), "https://x/c.gif")
+        self.assertEqual(tally.first_image("![a](http://x/a.png) no https"), "")
+
+
 class Announce(unittest.TestCase):
     def test_notes_timing(self):
         import announce

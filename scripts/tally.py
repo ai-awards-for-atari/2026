@@ -15,6 +15,7 @@ script with their own token and get the same result:
 import html
 import json
 import os
+import re
 import sys
 from collections import defaultdict
 
@@ -74,6 +75,7 @@ def fetch(repo: str) -> list:
                 "url": n["url"],
                 "game": form.get("Game name") or n["title"].removeprefix("[Entry]").strip(),
                 "credits": form.get("Credits", ""),
+                "image": first_image(form.get("About the game", "")),
                 "download": form.get("Download link", ""),
                 "status": form.get("Status", ""),
                 "author": (n["author"] or {}).get("login", "ghost"),
@@ -87,6 +89,12 @@ def fetch(repo: str) -> list:
         if not page["pageInfo"]["hasNextPage"]:
             return entries
         after = page["pageInfo"]["endCursor"]
+
+
+def first_image(text: str) -> str:
+    """The first https picture in an entry's text (markdown or <img>), or ""."""
+    m = re.search(r"!\[[^\]]*\]\((https://[^)\s]+)\)|<img[^>]+src=[\"'](https://[^\"']+)", text or "")
+    return (m.group(1) or m.group(2)) if m else ""
 
 
 def count(entries: list, awards: dict) -> dict:
@@ -119,7 +127,7 @@ def count(entries: list, awards: dict) -> dict:
     for e in entries:
         if e["category"] in by_cat:
             by_cat[e["category"]].append({
-                k: e[k] for k in ("number", "url", "game", "credits", "download", "status", "author", "ai")
+                k: e.get(k, "") for k in ("number", "url", "game", "credits", "download", "status", "author", "ai", "image")
             } | {"votes": len(votes[e["number"]]), "voters": sorted(votes[e["number"]])})
     for rows in by_cat.values():
         rows.sort(key=lambda r: (-r["votes"], r["game"].lower()))
@@ -195,7 +203,8 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
         if c["entries"]:
             rows = "".join(
                 f"<tr class='r{min(x['rank'], 4)}'><td>{x['rank']}</td>"
-                f"<td><a href='{e(x['url'])}'>{e(x['game'])}</a><small>{e(x['credits'])}</small></td>"
+                f"<td>{('<a href=' + chr(39) + e(x['url']) + chr(39) + '><img class=shot loading=lazy alt=' + chr(39) + chr(39) + ' src=' + chr(39) + e(x['image']) + chr(39) + '></a>') if x.get('image') else ''}"
+                f"<a href='{e(x['url'])}'>{e(x['game'])}</a><small>{e(x['credits'])}</small></td>"
                 f"<td class=n>{x['votes']}</td><td><span class='ai {e(x['ai'] or '')}'>"
                 f"{e(AI_NAMES.get(x['ai'], '?'))}</span></td>"
                 f"<td><a class=vote href='{e(x['url'])}'>{'👍 Vote' if voting else '▶ Play'}</a></td></tr>"
@@ -227,6 +236,7 @@ th{{text-align:left;color:var(--dim);font-weight:normal;font-size:13px}}td,th{{p
 tr+tr td{{border-top:1px solid var(--line)}}td a{{color:var(--fg)}}td small{{display:block;color:var(--dim);font-size:12px}}
 .n{{font-size:20px;font-weight:bold}}.r1 .n{{color:#ffd23f}}.ai{{font-size:12px;padding:2px 6px;border:1px solid var(--line);white-space:nowrap}}
 .ai\\:fully,.ai\\:mostly{{border-color:#b0237f}}.vote{{white-space:nowrap;text-decoration:none}}.empty{{color:var(--dim)}}.empty a{{color:var(--acc)}}
+.shot{{display:block;width:100%;max-width:320px;margin-bottom:6px;border:1px solid var(--line);image-rendering:pixelated}}
 footer{{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20px 40px}}
 </style></head><body>
 <header><img class=logo src="logo.svg" alt="" width="84" height="88"><h1>{e(awards['name'])}</h1>
