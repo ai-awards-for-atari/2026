@@ -214,9 +214,7 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
     if not sections:
         sections.append("<section><h2>No entries yet</h2><p class=empty>Be the first: "
                         f"<a href='{e(enter_url)}'>enter a game</a>.</p></section>")
-    if empty and len(empty) < len(result["categories"]):
-        sections.append("<section><h2>No entries yet in these categories</h2><p class=empty>" +
-                        " · ".join(e(n) for n in empty) + "</p></section>")
+
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(awards['name'])}</title>
@@ -245,11 +243,11 @@ footer{{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20
 <p class=status>{e(status)}<br>
 <b>Entries:</b> now to Dec 14 · <b>Voting:</b> Dec 15 to Dec 23 (Pacific time)<br>
 Updated {e(stamp)} · {result['counted_votes']} votes from {result['voters']} accounts</p>
-<nav><a href="{e(enter_url)}">Enter a game</a>{'' if voting or now > ts(awards['voting_closes']) else f'<a href="{e(notify_url)}">📬 Email me when voting opens</a>'}<a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
+<nav><a href="{e(enter_url)}">Enter a game</a><a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
 <a href="{e(repo_url)}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
 <main>{''.join(sections)}</main>
 <footer>From Dec 15 to Dec 23, vote by opening an entry and clicking 👍 on its first post. Before that, entries
-are locked: play them now, and subscribe to get an email when voting opens. Your newest 👍 in a category is your vote.
+are locked: play them now. Your newest 👍 in a category is your vote.
 The count is public and anyone can run it again: <code>scripts/tally.py</code>.
 Not part of, and not endorsed by, Atari, AtariAge or ZeroPage Homebrew.</footer>
 </body></html>

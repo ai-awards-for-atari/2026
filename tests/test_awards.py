@@ -203,10 +203,8 @@ class Tally(unittest.TestCase):
             finally:
                 tally.DOCS = old
         self.assertIn("Play", before)
-        self.assertIn("Email me when voting opens", before)
         self.assertNotIn("👍 Vote", before)
         self.assertIn("👍 Vote", during)
-        self.assertNotIn("Email me", during)
 
 
 class Images(unittest.TestCase):
