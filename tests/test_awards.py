@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import check_entry  # noqa: E402
+import commands  # noqa: E402
 import tally  # noqa: E402
 from common import load_awards, parse_form, ts  # noqa: E402
 
@@ -17,6 +18,8 @@ AW = load_awards()
 def body(**over):
     f = {
         "Category": "Atari 2600 Game (Original)",
+        "Who is entering?": "I made this game (or I am on its team)",
+        "Developer's GitHub username (for a nomination, optional)": "_No response_",
         "Game name": "Robo Duck",
         "Credits": "Code: Ann + Claude",
         "Status": "Completed",
@@ -84,6 +87,39 @@ class CheckEntry(unittest.TestCase):
         r = check_entry.evaluate(i, AW, NOW)
         self.assertEqual(r["add"], ["ai:fully"])
         self.assertEqual(r["remove"], ["ai:mostly"])
+
+    def test_developer_cannot_hide_ai(self):
+        r = check_entry.evaluate(issue(**{"AI use": "Not disclosed (only for a nomination, when the developer has not said)"}), AW, NOW)
+        self.assertEqual(r["add"], ["needs-fix"])
+
+    def nomination(self, **over):
+        f = {"Who is entering?": "I am nominating a game someone else made",
+             "Developer's GitHub username (for a nomination, optional)": "@some-dev",
+             "AI use": "Not disclosed (only for a nomination, when the developer has not said)",
+             "How you used AI": "unknown"}
+        f.update(over)
+        return issue(**f)
+
+    def test_nomination_accepted_and_developer_told(self):
+        r = check_entry.evaluate(self.nomination(), AW, NOW)
+        self.assertEqual(r["add"], ["entry", "cat:2600-original", "ai:undisclosed", "nominated"])
+        self.assertIn("@some-dev:", r["comment"])
+        self.assertIn("<!-- dev:some-dev -->", r["comment"])
+
+    def test_nomination_bad_username(self):
+        r = check_entry.evaluate(self.nomination(**{"Developer's GitHub username (for a nomination, optional)": "a b/c"}), AW, NOW)
+        self.assertEqual(r["add"], ["needs-fix"])
+
+    def test_duplicate_in_same_category(self):
+        existing = [{"number": 7, "game": "ROBO-duck!", "category": "2600-original"}]
+        r = check_entry.evaluate(issue(), AW, NOW, existing)
+        self.assertIn("#7", r["comment"])
+        other_cat = [{"number": 7, "game": "Robo Duck", "category": "2600-graphics-original"}]
+        self.assertIn("entry", check_entry.evaluate(issue(), AW, NOW, other_cat)["add"])
+
+    def test_confirmed_ai_not_overwritten_by_edit(self):
+        i = issue(labels=("entry", "cat:2600-original", "ai:none", "ai-confirmed"))
+        self.assertEqual(check_entry.evaluate(i, AW, NOW)["add"], [])
 
 
 OLD = "2020-01-01T00:00:00Z"
@@ -153,6 +189,32 @@ class Tally(unittest.TestCase):
                 tally.DOCS = old
         self.assertNotIn("<script>x", html)
         self.assertIn("\\|", md)
+
+
+class Commands(unittest.TestCase):
+    ISSUE = {"user": {"login": "nominator"}, "labels": [{"name": "entry"}, {"name": "ai:undisclosed"}]}
+    BOT = "<!-- open-homebrew-awards:check -->\nOn the ballot\n<!-- dev:Real-Dev -->"
+
+    def c(self, login, body, assoc="NONE"):
+        return {"user": {"login": login}, "body": body, "author_association": assoc}
+
+    def test_named_developer_sets_ai(self):
+        r = commands.decide(self.ISSUE, self.c("real-dev", "/ai mostly"), self.BOT)
+        self.assertEqual(r["add"], ["ai:mostly", "ai-confirmed"])
+        self.assertEqual(r["remove"], ["ai:undisclosed"])
+
+    def test_stranger_refused(self):
+        r = commands.decide(self.ISSUE, self.c("someone", "/withdraw"), self.BOT)
+        self.assertFalse(r["close"])
+        self.assertIn("only the developer", r["reply"])
+
+    def test_owner_and_author_can_withdraw(self):
+        self.assertTrue(commands.decide(self.ISSUE, self.c("tito", "/withdraw", "OWNER"), self.BOT)["close"])
+        self.assertTrue(commands.decide(self.ISSUE, self.c("nominator", "/withdraw"), self.BOT)["close"])
+
+    def test_bad_level_and_plain_comment(self):
+        self.assertIn("Use `/ai", commands.decide(self.ISSUE, self.c("real-dev", "/ai lots"), self.BOT)["reply"])
+        self.assertIsNone(commands.decide(self.ISSUE, self.c("real-dev", "great game!"), self.BOT)["reply"])
 
 
 if __name__ == "__main__":

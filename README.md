@@ -15,10 +15,12 @@ People vote with their GitHub accounts: **one vote per account in each category*
 | Entries close | December 14, 2026, 23:59:59 |
 | Voting closes | December 23, 2026, 23:59:59 |
 
-## Enter
+## Enter or nominate
 
 Open the [entry form](https://github.com/titojankowski/open-homebrew-awards/issues/new?template=entry.yml).
-One issue is one game in one category. Give a download link, the credits, and how you used AI.
+Enter your own game, or nominate a game someone else made.
+One issue is one game in one category. Give a download link, the credits, and how much AI was used.
+To find 2026 games, see the [lists that ZeroPage Homebrew keeps on AtariAge](RULES.md#finding-2026-games).
 A bot checks the entry and puts it on the ballot.
 
 ## Vote
@@ -44,6 +46,7 @@ Not part of, and not endorsed by, Atari, AtariAge or ZeroPage Homebrew.
 | [awards.json](awards.json) | Dates and categories |
 | [.github/ISSUE_TEMPLATE/entry.yml](.github/ISSUE_TEMPLATE/entry.yml) | Entry form (made by `scripts/build_form.py`) |
 | [scripts/check_entry.py](scripts/check_entry.py) | Checks each entry, adds labels, replies |
+| [scripts/commands.py](scripts/commands.py) | `/ai` and `/withdraw` comments from developers |
 | [scripts/tally.py](scripts/tally.py) | Counts 👍 votes every hour and writes [docs/](docs/) |
 | [scripts/setup.sh](scripts/setup.sh) | One-time setup: labels and GitHub Pages |
 

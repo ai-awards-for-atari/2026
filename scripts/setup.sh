@@ -12,6 +12,10 @@ label ai:none c5def5 "No AI"
 label ai:assisted 7fb3e8 "AI-assisted"
 label ai:mostly a371f7 "Mostly AI"
 label ai:fully b0237f "Fully AI"
+label ai:undisclosed bfbfbf "AI use not disclosed (nomination)"
+label ai-confirmed 0e8a16 "The developer confirmed the AI use"
+label nominated 5319e7 "Nominated by someone who did not make the game"
+label withdrawn 000000 "Taken off the ballot by the developer"
 python3 -c 'import json;[print(c["slug"]) for c in json.load(open("awards.json"))["categories"]]' |
   while read -r s; do label "cat:$s" fbca04 "Category"; done
 # GitHub Pages from /docs on main

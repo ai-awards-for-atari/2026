@@ -14,6 +14,7 @@ AI_LEVELS = [
     "AI-assisted (a person wrote most of it, AI helped)",
     "Mostly AI (AI wrote most of it, a person directed and fixed it)",
     "Fully AI (AI wrote all of it)",
+    "Not disclosed (only for a nomination, when the developer has not said)",
 ]
 
 
@@ -33,6 +34,14 @@ body:
     attributes:
       value: |
         Read [RULES.md](https://github.com/titojankowski/open-homebrew-awards/blob/main/RULES.md) first. AI-made games are welcome.
+        You can enter your own game, or nominate a game someone else made.
+        To find 2026 games, see the lists that ZeroPage Homebrew keeps on AtariAge:
+        [2600](https://forums.atariage.com/topic/387079-atari-2600-homebrew-games-releasedcompletedwip-in-2026/) ·
+        [7800](https://forums.atariage.com/topic/387080-atari-7800-homebrew-games-releasedcompletedwip-in-2026/) ·
+        [8-bit/5200](https://forums.atariage.com/topic/387081-atari-8-bit5200-homebrew-games-releasedcompletedwip-in-2026/) ·
+        [Lynx](https://forums.atariage.com/topic/387082-atari-lynx-homebrew-games-releasedcompletedwip-in-2026/) ·
+        [Jaguar](https://forums.atariage.com/topic/387083-atari-jaguar-homebrew-games-releasedcompletedwip-in-2026/) ·
+        [ST](https://forums.atariage.com/topic/387084-atari-stettfalcon-homebrew-games-releasedcompletedwip-in-2026/)
         Entries close **December 14, 2026 at 23:59:59 PT**. Voting is open now: each 👍 on this issue is a vote.
         Change the title to `[Entry] Game Name`.
   - type: dropdown
@@ -44,6 +53,21 @@ body:
 {cats}
     validations:
       required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is entering?
+      options:
+        - "I made this game (or I am on its team)"
+        - "I am nominating a game someone else made"
+    validations:
+      required: true
+  - type: input
+    id: developer_github
+    attributes:
+      label: Developer's GitHub username (for a nomination, optional)
+      description: If the developer has a GitHub account, give it. The bot tells them, and they can confirm the AI use or withdraw the entry.
+      placeholder: "octocat"
   - type: input
     id: game
     attributes:
@@ -79,7 +103,7 @@ body:
     id: download
     attributes:
       label: Download link
-      description: A link to the ROM, disk image or binary that voters can play. For packaging, a link to photos.
+      description: A link to the ROM, disk image or binary that voters can play. For packaging, a link to photos. For a nomination, link to the developer's own release post or page. Do not upload their files somewhere else.
     validations:
       required: true
   - type: input
@@ -98,7 +122,7 @@ body:
     id: ai
     attributes:
       label: AI use
-      description: You must tell us. It does not change your eligibility. It shows next to your entry.
+      description: Developers must tell us. It does not change eligibility. It shows next to the entry. If you nominate someone else's game and they have not said, choose "Not disclosed".
       options:
 {ai}
     validations:
@@ -107,7 +131,7 @@ body:
     id: ai_details
     attributes:
       label: How you used AI
-      description: Models, tools, and which parts. Write "none" if you used no AI.
+      description: Developers - models, tools, and which parts. Write "none" if you used no AI. Nominators - what the developer said, with a link, or "unknown".
     validations:
       required: true
   - type: textarea
@@ -122,7 +146,7 @@ body:
     attributes:
       label: Confirm
       options:
-        - label: I made this game, or I have permission from the people who made it to enter it.
+        - label: If I made this game, I have the right to enter it. If I nominate it, its developer released it in public and I link to their own release.
           required: true
         - label: It is not a hack of another game, a demo, or a re-release of a game from before 2026.
           required: true

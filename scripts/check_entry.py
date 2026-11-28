@@ -11,13 +11,18 @@ import sys
 from datetime import timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import ai_label, load_awards, now_utc, parse_form, rest, ts  # noqa: E402
+from common import ai_label, list_entries, load_awards, norm, now_utc, parse_form, rest, ts  # noqa: E402
 
 MARK = "<!-- open-homebrew-awards:check -->"
+DEV_MARK = re.compile(r"<!-- dev:([A-Za-z0-9-]{1,39}) -->")
+NOMINATE = "I am nominating"
 
 
-def evaluate(issue: dict, awards: dict, now) -> dict:
-    """Return {'add': [...], 'remove': [...], 'comment': str|None, 'close': bool}."""
+def evaluate(issue: dict, awards: dict, now, existing=()) -> dict:
+    """Return {'add': [...], 'remove': [...], 'comment': str|None, 'close': bool}.
+
+    existing: the other entries on the ballot, [{number, game, category}], for the duplicate check.
+    """
     labels = {l["name"] for l in issue.get("labels", [])}
     created = ts(issue["created_at"])
     close_at = ts(awards["submissions_close"])
@@ -40,7 +45,7 @@ def evaluate(issue: dict, awards: dict, now) -> dict:
                 f"in its category. This entry stays in `{old}`. To enter another category, open a new entry.")
         new_ai = ai_label(f.get("AI use", ""))
         old_ai = next((l for l in labels if l.startswith("ai:")), None)
-        if new_ai and new_ai != old_ai:
+        if new_ai and new_ai != old_ai and "ai-confirmed" not in labels:  # the developer's word wins
             out["add"].append(new_ai)
             if old_ai:
                 out["remove"].append(old_ai)
@@ -55,8 +60,22 @@ def evaluate(issue: dict, awards: dict, now) -> dict:
     slug = by_name.get(f.get("Category", ""))
     if not slug:
         problems.append("Choose a category from the list.")
+    who = f.get("Who is entering?", "")
+    nominated = who.startswith(NOMINATE)
+    if not who:
+        problems.append("Say who is entering: the developer, or someone who nominates the game.")
     if not f.get("Game name"):
         problems.append("Give the game name.")
+    elif slug:
+        dup = next((e for e in existing if e["category"] == slug and norm(e["game"]) == norm(f["Game name"])
+                    and e["number"] != issue["number"]), None)
+        if dup:
+            problems.append(f"This game is already on the ballot in this category as #{dup['number']}. "
+                            "Vote there, so the votes do not split. If you made the game, comment there "
+                            "to confirm the AI use (see RULES.md).")
+    dev = f.get("Developer's GitHub username (for a nomination, optional)", "").strip().lstrip("@")
+    if dev and not re.fullmatch(r"[A-Za-z0-9-]{1,39}", dev):
+        problems.append("The developer's GitHub username is not valid. Give only the username, or leave it empty.")
     m = re.fullmatch(r"\d{4}-\d{2}-\d{2}", f.get("First release date", ""))
     if not m:
         problems.append("Write the first release date as YYYY-MM-DD.")
@@ -71,7 +90,9 @@ def evaluate(issue: dict, awards: dict, now) -> dict:
         problems.append("Give a download link that starts with https://.")
     ai = ai_label(f.get("AI use", ""))
     if not ai:
-        problems.append("Choose how much AI you used.")
+        problems.append("Choose how much AI was used.")
+    elif ai == "ai:undisclosed" and not nominated:
+        problems.append('If you made the game, say how much AI you used. "Not disclosed" is only for nominations.')
     if not f.get("How you used AI"):
         problems.append('Tell us how you used AI (write "none" if you did not).')
     if f.get("Confirm", "").count("[X]") < 3:
@@ -84,13 +105,20 @@ def evaluate(issue: dict, awards: dict, now) -> dict:
                           "\n\nThe check runs again when you save.")
         return out
 
-    out["add"] = ["entry", f"cat:{slug}", ai]
+    out["add"] = ["entry", f"cat:{slug}", ai] + (["nominated"] if nominated else [])
     out["remove"] = ["entry-pending", "needs-fix"]
+    note = ""
+    if nominated:
+        to = f"@{dev}: your game was nominated." if dev else "If you made this game:"
+        note = (f"\n\n{to} Comment `/ai none`, `/ai assisted`, `/ai mostly` or `/ai fully` "
+                "to set the AI label yourself, or `/withdraw` to take the entry off the ballot. "
+                "If you do not use GitHub, ask the organizer in a new issue."
+                + (f"\n<!-- dev:{dev} -->" if dev else ""))
     out["comment"] = (f"✅ **On the ballot** in *{f['Category']}*.\n\n"
                       "To vote for this entry, click 👍 on the first post of this issue. "
                       "Each GitHub account has one vote in each category; if you 👍 more than one "
                       "entry in a category, only your newest 👍 counts. Voting closes "
-                      "December 23, 2026 at 23:59:59 PT.")
+                      "December 23, 2026 at 23:59:59 PT." + note)
     return out
 
 
@@ -107,6 +135,9 @@ def apply(repo: str, issue: dict, result: dict) -> None:
         mine = [c for c in rest("GET", f"/repos/{repo}/issues/{n}/comments?per_page=100")
                 if MARK in (c.get("body") or "")]
         if mine:
+            kept = DEV_MARK.search(mine[-1].get("body") or "")
+            if kept and not DEV_MARK.search(body):
+                body += "\n" + kept.group(0)
             rest("PATCH", f"/repos/{repo}/issues/comments/{mine[-1]['id']}", {"body": body})
         else:
             rest("POST", f"/repos/{repo}/issues/{n}/comments", {"body": body})
@@ -120,9 +151,11 @@ def main() -> None:
     names = {l["name"] for l in issue.get("labels", [])}
     if not names & {"entry", "entry-pending", "needs-fix"}:
         return  # not an entry (a question or a bug report)
-    result = evaluate(issue, load_awards(), now_utc())
+    repo = os.environ["GITHUB_REPOSITORY"]
+    existing = [] if "entry" in names else list_entries(repo)
+    result = evaluate(issue, load_awards(), now_utc(), existing)
     print(json.dumps(result, indent=2))
-    apply(os.environ["GITHUB_REPOSITORY"], issue, result)
+    apply(repo, issue, result)
 
 
 if __name__ == "__main__":

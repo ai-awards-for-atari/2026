@@ -2,6 +2,8 @@
 
 These awards celebrate new games for Atari systems made in 2026. **Games made with AI are welcome**, from a little help to a game that an AI wrote completely. The public votes with GitHub accounts.
 
+You can enter your own game, or **nominate a game someone else made**.
+
 The categories and definitions follow the Atari Homebrew Awards, which ran from 2019 to 2026 and [will not take place this year](https://forums.atariage.com/topic/394894-atari-homebrew-awards-cancelled/) because there was no fair way to decide how much AI is too much. This event takes a different path: every game can enter, and every entry tells voters how it used AI. The voters decide.
 
 This event is not part of, and is not endorsed by, Atari, AtariAge or ZeroPage Homebrew.
@@ -33,25 +35,40 @@ Voting and entries are open at the same time until December 14. A new entry can 
 - **Sequel**: can enter only if it has all three: a big update to the game engine, all new levels or maps, and new enemies or goals.
 - **≤ 4K**: an Atari 2600 game that fits in 4 KB of ROM or less.
 
-## Who can enter
+## Who can enter or nominate
 
-- Any person or team, with or without AI.
+- Any person or team can enter their own game, with or without AI.
+- Anyone can nominate a game that someone else made and released in public.
 - The game, or this WIP build, was first released in 2026. A game that was completed or sold before 2026 cannot enter. A re-release cannot enter.
-- You made the game, or the people who made it gave you permission to enter it.
+- If you enter your own game, you have the right to enter it. If you nominate a game, link to the developer's own release (their post, page or store). Do not upload their files somewhere else.
 - For a port, you do not need a license from the owner of the original game, as in the earlier awards. Do not enter ROM dumps of commercial games.
+
+## Finding 2026 games
+
+ZeroPage Homebrew, who ran the Atari Homebrew Awards, keeps a list of every Atari homebrew game of 2026 on the AtariAge forums. Thank you, James, for this work. Use it to find games to play and nominate:
+[Atari 2600](https://forums.atariage.com/topic/387079-atari-2600-homebrew-games-releasedcompletedwip-in-2026/) ·
+[Atari 7800](https://forums.atariage.com/topic/387080-atari-7800-homebrew-games-releasedcompletedwip-in-2026/) ·
+[Atari 8-bit/5200](https://forums.atariage.com/topic/387081-atari-8-bit5200-homebrew-games-releasedcompletedwip-in-2026/) ·
+[Atari Lynx](https://forums.atariage.com/topic/387082-atari-lynx-homebrew-games-releasedcompletedwip-in-2026/) ·
+[Atari Jaguar](https://forums.atariage.com/topic/387083-atari-jaguar-homebrew-games-releasedcompletedwip-in-2026/) ·
+[Atari ST(e)/TT/Falcon](https://forums.atariage.com/topic/387084-atari-stettfalcon-homebrew-games-releasedcompletedwip-in-2026/)
+
+Some games on those lists were finished before 2026 and only came out on a cartridge in 2026. Those cannot enter here (see "Who can enter").
 
 ## How to enter
 
 1. Open an issue with the **[Enter a game](https://github.com/titojankowski/open-homebrew-awards/issues/new?template=entry.yml)** form.
 2. Choose **one** category. To enter more categories (for example the game, its graphics and its music), open one entry for each category.
-3. Give a download link that voters can play, the credits, and the AI disclosure.
+3. Say if you made the game or nominate it. Give a download link that voters can play, the credits, and the AI use.
 4. A bot checks the entry in a few seconds. If something is missing, it tells you what to fix. When it is correct, the bot adds the `entry` label and the entry is on the ballot.
+
+A game can be on the ballot only once in each category. If it is already there, the bot tells you which entry to vote on.
 
 After an entry is on the ballot, you cannot change its category. You can update the text and the download link. Votes are for the game you entered, so do not replace it with a different game.
 
 ## AI disclosure
 
-Every entry must say how much AI it used. The answer does not change eligibility. It shows next to the entry on the ballot and on the results page.
+Every entry must say how much AI it used. A developer must say it. A nominator who does not know chooses "Not disclosed". The answer does not change eligibility. It shows next to the entry on the ballot and on the results page.
 
 | Label | Meaning |
 |---|---|
@@ -59,8 +76,18 @@ Every entry must say how much AI it used. The answer does not change eligibility
 | AI-assisted | A person wrote most of the game. AI helped (for example with tests, data, a function, or ideas). |
 | Mostly AI | AI wrote most of the game. A person directed it, tested it and fixed it. |
 | Fully AI | AI wrote all of the game. |
+| Not disclosed | Only for nominations: the developer has not said. |
 
-Also say which models or tools you used and for which parts. Give the most honest answer you can. If the community shows that a disclosure is clearly false, the organizer can move the label, and will say why in the issue.
+Also say which models or tools were used and for which parts. Give the most honest answer you can. If the community shows that a disclosure is clearly false, the organizer can move the label, and will say why in the issue.
+
+## For developers whose game was nominated
+
+If someone nominated your game, comment on the entry:
+
+- `/ai none`, `/ai assisted`, `/ai mostly` or `/ai fully` sets the AI label. After that, edits by the nominator do not change it.
+- `/withdraw` takes the entry off the ballot. Its votes stop counting.
+
+These commands work for the developer whose GitHub username the nominator gave, for the person who opened the entry, and for the organizer. If you do not use GitHub, or the wrong username was given, open an issue and the organizer will help.
 
 ## Categories
 

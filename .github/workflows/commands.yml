@@ -1,0 +1,17 @@
+name: Entry commands
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  issues: write
+  contents: read
+jobs:
+  command:
+    if: ${{ !github.event.issue.pull_request && contains(github.event.comment.body, '/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/commands.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -14,12 +14,14 @@ AI_LABELS = {
     "AI-assisted": "ai:assisted",
     "Mostly AI": "ai:mostly",
     "Fully AI": "ai:fully",
+    "Not disclosed": "ai:undisclosed",
 }
 AI_NAMES = {
     "ai:none": "No AI",
     "ai:assisted": "AI-assisted",
     "ai:mostly": "Mostly AI",
     "ai:fully": "Fully AI",
+    "ai:undisclosed": "Not disclosed",
 }
 
 
@@ -79,3 +81,22 @@ def graphql(query: str, **variables):
     if out.get("errors"):
         raise RuntimeError(json.dumps(out["errors"]))
     return out["data"]
+
+
+def norm(name: str) -> str:
+    """Game name for the duplicate check: lowercase letters and digits only."""
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
+
+def list_entries(repo: str) -> list:
+    """Open issues on the ballot, as [{number, game, category}] (REST, paginated)."""
+    out, page = [], 1
+    while True:
+        batch = rest("GET", f"/repos/{repo}/issues?labels=entry&state=open&per_page=100&page={page}")
+        for i in batch:
+            cat = next((l["name"][4:] for l in i["labels"] if l["name"].startswith("cat:")), None)
+            out.append({"number": i["number"], "game": parse_form(i.get("body") or "").get("Game name", ""),
+                        "category": cat})
+        if len(batch) < 100:
+            return out
+        page += 1
