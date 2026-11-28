@@ -217,6 +217,18 @@ class Announce(unittest.TestCase):
         self.assertEqual(ns[1][1], ts("2026-12-23T07:59:59Z"))
 
 
+class Locks(unittest.TestCase):
+    def test_lock_plan(self):
+        import announce
+        entries = [(1, False), (2, True)]
+        self.assertEqual(announce.lock_plan(entries, AW, ts("2026-12-01T00:00:00Z")), [(1, "lock")])
+        self.assertEqual(announce.lock_plan(entries, AW, ts("2026-12-15T08:00:00Z")), [(2, "unlock")])
+        self.assertEqual(announce.lock_plan(entries, AW, ts("2026-12-24T08:00:00Z")), [(1, "lock")])
+
+    def test_accepted_entry_locked_before_voting(self):
+        self.assertTrue(check_entry.evaluate(issue(), AW, NOW)["lock"])
+
+
 class Commands(unittest.TestCase):
     ISSUE = {"user": {"login": "nominator"}, "labels": [{"name": "entry"}, {"name": "ai:undisclosed"}]}
     BOT = "<!-- open-homebrew-awards:check -->\nOn the ballot\n<!-- dev:Real-Dev -->"
@@ -237,6 +249,16 @@ class Commands(unittest.TestCase):
     def test_owner_and_author_can_withdraw(self):
         self.assertTrue(commands.decide(self.ISSUE, self.c("tito", "/withdraw", "OWNER"), self.BOT)["close"])
         self.assertTrue(commands.decide(self.ISSUE, self.c("nominator", "/withdraw"), self.BOT)["close"])
+
+    def test_request_form(self):
+        f = {"Entry number": "#12", "Request": "AI use: Mostly AI"}
+        self.assertEqual(commands.request_to_command(f), (12, "/ai mostly"))
+        f = {"Entry number": "12", "Request": "New download link",
+             'New download link (only for "New download link")': "https://x/y.xex"}
+        self.assertEqual(commands.request_to_command(f), (12, "/link https://x/y.xex"))
+        r = commands.decide(self.ISSUE, self.c("nominator", "/link https://x/y.xex"), self.BOT)
+        self.assertEqual(r["link"], "https://x/y.xex")
+        self.assertIsNone(commands.request_to_command({"Entry number": "", "Request": "Withdraw the entry"})[0])
 
     def test_bad_level_and_plain_comment(self):
         self.assertIn("Use `/ai", commands.decide(self.ISSUE, self.c("real-dev", "/ai lots"), self.BOT)["reply"])

@@ -1,9 +1,11 @@
-name: Announce
+name: Voting window
 on:
   schedule:
     - cron: "1 8 15 12 *"   # Dec 15, 00:01 PT: voting is open
     - cron: "1 8 23 12 *"   # Dec 23, 00:01 PT: last day
-    - cron: "31 * 15-23 12 *"   # backup: every hour Dec 15-23, in case a run is late or skipped
+    - cron: "1 8 24 12 *"   # Dec 24, 00:01 PT: voting closed, lock the entries
+    - cron: "31 * 15-24 12 *"   # backup: every hour Dec 15-24, in case a run is late or skipped
+    - cron: "11 */6 * 11,12 *"  # every 6 hours: keep entries locked before voting opens
   workflow_dispatch:
 permissions:
   issues: write

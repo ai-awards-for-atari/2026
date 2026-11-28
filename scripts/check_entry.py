@@ -20,8 +20,9 @@ VOTE_HELP = ("**Voting opens when entries close: December 15, 2026 at 00:00 PT (
              "and closes December 23, 2026 at 23:59:59 PT.** Then, to vote for this entry, click 👍 on the "
              "first post of this issue. A 👍 given before voting opens does not count. Each GitHub account "
              "has one vote in each category; if you 👍 more than one entry in a category, only your newest "
-             "👍 counts. To get an email when voting opens, subscribe to the announcement issue "
-             "(label `announcement`).")
+             "👍 counts.\n\n🔒 Until voting opens, this entry is locked: nobody can 👍 or comment yet. "
+             "To get an email when voting opens, subscribe to the pinned announcement issue. "
+             "To change this entry before then, use the **Developer request** form.")
 
 
 def evaluate(issue: dict, awards: dict, now, existing=()) -> dict:
@@ -34,7 +35,7 @@ def evaluate(issue: dict, awards: dict, now, existing=()) -> dict:
     close_at = ts(awards["submissions_close"])
     by_name = {c["name"]: c["slug"] for c in awards["categories"]}
     f = parse_form(issue.get("body") or "")
-    out = {"add": [], "remove": [], "comment": None, "close": False}
+    out = {"add": [], "remove": [], "comment": None, "close": False, "lock": False}
 
     if created > close_at:
         out.update(add=["late"], remove=["entry-pending"], close=True, comment=(
@@ -116,11 +117,13 @@ def evaluate(issue: dict, awards: dict, now, existing=()) -> dict:
     note = ""
     if nominated:
         to = f"@{dev}: your game was nominated." if dev else "If you made this game:"
-        note = (f"\n\n{to} Comment `/ai none`, `/ai assisted`, `/ai mostly` or `/ai fully` "
-                "to set the AI label yourself, or `/withdraw` to take the entry off the ballot. "
+        note = (f"\n\n{to} use the **Developer request** form (New issue → Developer request) to set "
+                "the AI label yourself or to withdraw the entry. After voting opens you can also comment "
+                "`/ai none`, `/ai assisted`, `/ai mostly`, `/ai fully` or `/withdraw` here. "
                 "If you do not use GitHub, ask the organizer in a new issue."
                 + (f"\n<!-- dev:{dev} -->" if dev else ""))
     out["comment"] = (f"✅ **On the ballot** in *{f['Category']}*.\n\n" + VOTE_HELP + note)
+    out["lock"] = now < ts(awards["voting_opens"])  # no 👍 or comments until voting opens
     return out
 
 
@@ -145,6 +148,8 @@ def apply(repo: str, issue: dict, result: dict) -> None:
             rest("POST", f"/repos/{repo}/issues/{n}/comments", {"body": body})
     if result["close"]:
         rest("PATCH", f"/repos/{repo}/issues/{n}", {"state": "closed", "state_reason": "not_planned"})
+    if result.get("lock"):
+        rest("PUT", f"/repos/{repo}/issues/{n}/lock", {})
 
 
 def main() -> None:

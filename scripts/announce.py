@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Post the "voting is open" and "last day" notes on the announcement issue.
+"""Open and close voting, and tell the subscribers.
 
-Everyone who subscribed to that issue gets an email from GitHub when a note is posted.
-Runs from .github/workflows/announce.yml. Each note is posted once (a hidden marker is checked).
+- Before voting opens and after it closes, every entry is locked (nobody can 👍 or comment).
+  While voting is open, every entry is unlocked.
+- Posts the "voting is open" and "last day" notes on the announcement issue. Everyone who
+  subscribed to that issue gets an email from GitHub. Each note is posted once (hidden marker).
+Runs from .github/workflows/announce.yml.
 """
 import os
 import sys
@@ -27,6 +30,22 @@ def notes(awards, site, entries_url):
     ]
 
 
+def lock_plan(entries, awards, now):
+    """entries: [(number, locked)] -> [(number, "lock" | "unlock")]."""
+    voting = ts(awards["voting_opens"]) <= now <= ts(awards["voting_closes"])
+    return [(n, "unlock" if voting else "lock") for n, locked in entries if locked == voting]
+
+
+def entry_issues(repo):
+    out, page = [], 1
+    while True:
+        batch = rest("GET", f"/repos/{repo}/issues?labels=entry&state=open&per_page=100&page={page}")
+        out += [(i["number"], i["locked"]) for i in batch]
+        if len(batch) < 100:
+            return out
+        page += 1
+
+
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     awards = load_awards()
@@ -34,6 +53,9 @@ def main():
     owner, name = repo.split("/")
     site = f"https://{owner}.github.io/{name}/"
     entries_url = f"https://github.com/{repo}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry"
+    for n, action in lock_plan(entry_issues(repo), awards, now):
+        rest("PUT" if action == "lock" else "DELETE", f"/repos/{repo}/issues/{n}/lock", {} if action == "lock" else None)
+        print(f"{action}ed #{n}")
     issues = rest("GET", f"/repos/{repo}/issues?labels=announcement&state=open&per_page=5")
     if not issues:
         print("no open issue with the announcement label")

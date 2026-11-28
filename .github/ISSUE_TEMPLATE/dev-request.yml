@@ -1,0 +1,35 @@
+name: Developer request
+description: Change an entry while it is locked (before voting opens) - set the AI label, change the download link, or withdraw.
+title: "[Request] "
+labels: ["dev-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For the developer of a game, or the person who entered it. The bot checks who you are, changes the entry, and closes this request.
+  - type: input
+    id: entry
+    attributes:
+      label: Entry number
+      description: The number of the entry issue, for example 12.
+      placeholder: "12"
+    validations:
+      required: true
+  - type: dropdown
+    id: request
+    attributes:
+      label: Request
+      options:
+        - "AI use: No AI"
+        - "AI use: AI-assisted"
+        - "AI use: Mostly AI"
+        - "AI use: Fully AI"
+        - "New download link"
+        - "Withdraw the entry"
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: New download link (only for "New download link")
+      placeholder: "https://..."

@@ -20,7 +20,9 @@ All times are US Pacific (PT).
 | Voting closes | **December 23, 2026, 23:59:59** |
 | Final count | Within one hour after voting closes |
 
-**Voting does not open until entries close.** First everyone enters and plays; then, from the end of December 14 to December 23, everyone votes on the full list. A 👍 given before voting opens does not count. If you gave one early, remove it and give it again after voting opens.
+**Voting does not open until entries close.** First everyone enters and plays; then, from the end of December 14 to December 23, everyone votes on the full list.
+
+🔒 **Until voting opens, every entry is locked**: nobody can 👍 or comment on it. The bot unlocks all entries the moment voting opens, and locks them again when voting closes, so the final result cannot change.
 
 To get an email when voting opens, open the [announcement issue](https://github.com/ai-awards-for-atari/2026/issues?q=is%3Aissue+label%3Aannouncement) and click **Subscribe**. GitHub sends you an email when the organizer posts "voting is open" there.
 
@@ -67,7 +69,7 @@ Some games on those lists were finished before 2026 and only came out on a cartr
 
 A game can be on the ballot only once in each category. If it is already there, the bot tells you which entry to vote on.
 
-After an entry is on the ballot, you cannot change its category. You can update the text and the download link. Votes are for the game you entered, so do not replace it with a different game.
+After an entry is on the ballot, you cannot change its category. While it is locked, change the download link with the **[Developer request](https://github.com/ai-awards-for-atari/2026/issues/new?template=dev-request.yml)** form. Votes are for the game you entered, so do not replace it with a different game.
 
 ## AI disclosure
 
@@ -85,12 +87,12 @@ Also say which models or tools were used and for which parts. Give the most hone
 
 ## For developers whose game was nominated
 
-If someone nominated your game, comment on the entry:
+If someone nominated your game, use the **[Developer request](https://github.com/ai-awards-for-atari/2026/issues/new?template=dev-request.yml)** form to set the AI label, change the download link, or withdraw the entry. While voting is open (entries are unlocked) you can also comment on the entry:
 
 - `/ai none`, `/ai assisted`, `/ai mostly` or `/ai fully` sets the AI label. After that, edits by the nominator do not change it.
 - `/withdraw` takes the entry off the ballot. Its votes stop counting.
 
-These commands work for the developer whose GitHub username the nominator gave, for the person who opened the entry, and for the organizer. If you do not use GitHub, or the wrong username was given, open an issue and the organizer will help.
+The form and these commands work for the developer whose GitHub username the nominator gave, for the person who opened the entry, and for the organizer. If you do not use GitHub, or the wrong username was given, open an issue and the organizer will help.
 
 ## Categories
 
@@ -110,7 +112,7 @@ The earlier awards had separate categories for originals and ports because nosta
 
 - **A vote is a 👍 reaction on the first post of an entry issue.** Other reactions and comments do not count.
 - **One vote per GitHub account in each category.** You can vote in all categories. If you give 👍 to more than one entry in the same category, only your **newest** 👍 counts. To change your vote, give 👍 to the other entry. To take back your vote, remove your 👍.
-- Only 👍 given between voting opens and voting closes count.
+- Only 👍 given between voting opens and voting closes count. Entries are locked outside that time, so you cannot 👍 them.
 - The account must be a personal GitHub account that was made **before November 28, 2026**. This stops people from making new accounts to vote more than once. Bot accounts do not count.
 - One person, one account. Do not use more than one account to vote, and do not pay or trade for votes. Accounts that do this lose their votes.
 - Entrants can vote, also for their own entry.

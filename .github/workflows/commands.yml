@@ -2,12 +2,14 @@ name: Entry commands
 on:
   issue_comment:
     types: [created]
+  issues:
+    types: [opened, edited]
 permissions:
   issues: write
   contents: read
 jobs:
   command:
-    if: ${{ !github.event.issue.pull_request && contains(github.event.comment.body, '/') }}
+    if: ${{ !github.event.issue.pull_request && (github.event.comment && contains(github.event.comment.body, '/') || contains(github.event.issue.labels.*.name, 'dev-request')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -139,7 +139,7 @@ def count(entries: list, awards: dict) -> dict:
 
 def phase(awards: dict, now) -> str:
     if now < ts(awards["voting_opens"]):
-        return "Entries are open. Voting opens when entries close."
+        return "Entries are open. Voting opens when entries close; until then, entries are locked."
     if now > ts(awards["voting_closes"]):
         return "Voting is closed. These are the final results."
     return "Entries are closed. Voting is open."
@@ -238,8 +238,8 @@ Updated {e(stamp)} · {result['counted_votes']} votes from {result['voters']} ac
 <nav><a href="{e(enter_url)}">Enter a game</a>{'' if voting or now > ts(awards['voting_closes']) else f'<a href="{e(notify_url)}">📬 Email me when voting opens</a>'}<a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
 <a href="{e(repo_url)}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
 <main>{''.join(sections)}</main>
-<footer>From Dec 15 to Dec 23, vote by opening an entry and clicking 👍 on its first post. A 👍 given before
-voting opens does not count. Your newest 👍 in a category is your vote.
+<footer>From Dec 15 to Dec 23, vote by opening an entry and clicking 👍 on its first post. Before that, entries
+are locked: play them now, and subscribe to get an email when voting opens. Your newest 👍 in a category is your vote.
 The count is public and anyone can run it again: <code>scripts/tally.py</code>.
 Not part of, and not endorsed by, Atari, AtariAge or ZeroPage Homebrew.</footer>
 </body></html>
