@@ -1,9 +1,9 @@
-# Open Homebrew Awards 2026
+# AI Awards for Atari 2026
 
-Voting has not opened yet. Updated 2026-11-28 07:03 UTC. Counted votes: 0 from 0 accounts.
+Voting has not opened yet. Updated 2026-11-28 07:34 UTC. Counted votes: 0 from 0 accounts.
 
-Enter a game: https://github.com/titojankowski/open-homebrew-awards/issues/new?template=entry.yml  
-Rules: https://github.com/titojankowski/open-homebrew-awards/blob/main/RULES.md  
+Enter a game: https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml  
+Rules: https://github.com/ai-awards-for-atari/2026/blob/main/RULES.md  
 Vote: click 👍 on the first post of an entry issue. One vote per GitHub account per category.
 
 ## Atari 2600 Game (Original)
