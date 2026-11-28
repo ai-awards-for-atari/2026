@@ -1,6 +1,6 @@
 # AI Awards for Atari 2026
 
-Entries are open. Voting opens when entries close; until then, entries are locked. Updated 2026-11-28 21:06 UTC. Counted votes: 0 from 0 accounts.
+Entries are open. Voting opens when entries close; until then, entries are locked. Updated 2026-11-28 21:33 UTC. Counted votes: 0 from 0 accounts.
 
 Enter a game: https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml  
 Rules: https://github.com/ai-awards-for-atari/2026/blob/main/RULES.md  
@@ -90,7 +90,7 @@ No entries yet.
 
 | Rank | Game | Votes | AI use | Entry |
 |---|---|---|---|---|
-| 1 | Trim the Tree | 0 | Fully AI | [#1](https://github.com/ai-awards-for-atari/2026/issues/1) |
+| 1 | Trim the Tree | 0 | All code by AI | [#1](https://github.com/ai-awards-for-atari/2026/issues/1) |
 
 ## Atari 8-Bit/5200 Game: WIP (Port)
 
