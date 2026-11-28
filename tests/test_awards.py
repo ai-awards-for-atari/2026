@@ -203,9 +203,10 @@ class Tally(unittest.TestCase):
             finally:
                 tally.DOCS = old
         self.assertIn("Details", before)
-        self.assertNotIn("Notify me", before)  # no newsletter set in awards.json yet
+        self.assertIn("embed-subscribe/aiatariawards", before)   # email form until voting opens
         self.assertNotIn("👍 Vote", before)
         self.assertIn("👍 Vote", during)
+        self.assertNotIn("Notify me", during)
 
 
 class Images(unittest.TestCase):
