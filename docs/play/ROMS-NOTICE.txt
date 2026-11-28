@@ -1,0 +1,11 @@
+ALTIRRAOS-XL.ROM: Altirra kernel ROM replacement, version 3.11, Copyright (C) 2008-2018 Avery Lee.
+ALTIRRA-BASIC.ROM: Altirra BASIC, Copyright (C) 2008-2022 Avery Lee.
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.
+
+Taken from the atari800 emulator source (src/roms/altirraos_xl.c, src/roms/altirra_basic.c),
+https://github.com/atari800/atari800, converted from C arrays to binary files.
+These are free replacements, not Atari's original ROMs.

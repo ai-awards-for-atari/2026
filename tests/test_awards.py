@@ -202,7 +202,7 @@ class Tally(unittest.TestCase):
                 during = (Path(d) / "index.html").read_text()
             finally:
                 tally.DOCS = old
-        self.assertIn("Play", before)
+        self.assertIn("Details", before)
         self.assertNotIn("Notify me", before)  # no newsletter set in awards.json yet
         self.assertNotIn("👍 Vote", before)
         self.assertIn("👍 Vote", during)
@@ -213,6 +213,19 @@ class Images(unittest.TestCase):
         self.assertEqual(tally.first_image("hi ![a](https://x/a.png) ![b](https://x/b.png)"), "https://x/a.png")
         self.assertEqual(tally.first_image('<img width=3 src="https://x/c.gif">'), "https://x/c.gif")
         self.assertEqual(tally.first_image("![a](http://x/a.png) no https"), "")
+
+
+class BrowserPlay(unittest.TestCase):
+    def test_game_file_name(self):
+        self.assertEqual(tally.game_file_name("https://github.com/a/b/releases/download/v1/trim%20tree.xex"), "trim_tree.xex")
+        self.assertEqual(tally.game_file_name("http://x/game.xex"), "")      # https only
+        self.assertEqual(tally.game_file_name("https://x/game.exe"), "")     # not a game type
+        self.assertEqual(tally.game_file_name("https://x/releases/tag/v1"), "")
+
+    def test_play_url(self):
+        u = tally.play_url(3, "g.xex", "Trim & Tree")
+        self.assertTrue(u.startswith("play/a8/?game=..%2F..%2Fgames%2F3%2Fg.xex"))
+        self.assertIn("title=Trim+%26+Tree", u)
 
 
 class Announce(unittest.TestCase):

@@ -17,6 +17,8 @@ import json
 import os
 import re
 import sys
+import urllib.parse
+import urllib.request
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -76,6 +78,9 @@ def fetch(repo: str) -> list:
                 "game": form.get("Game name") or n["title"].removeprefix("[Entry]").strip(),
                 "credits": form.get("Credits", ""),
                 "image": first_image(form.get("About the game", "")),
+                "play_file": form.get("Game file for browser play (optional)", "").strip(),
+                "play_ok": "[X]" in form.get("Browser play", "") and
+                           form.get("Who is entering?", "").startswith("I made"),
                 "download": form.get("Download link", ""),
                 "status": form.get("Status", ""),
                 "author": (n["author"] or {}).get("login", "ghost"),
@@ -89,6 +94,61 @@ def fetch(repo: str) -> list:
         if not page["pageInfo"]["hasNextPage"]:
             return entries
         after = page["pageInfo"]["endCursor"]
+
+
+PLAYERS = {".xex": "a8", ".atr": "a8"}   # file type -> player in docs/play/
+MAX_GAME_BYTES = 4 * 1024 * 1024
+
+
+def game_file_name(url: str) -> str:
+    """A safe file name for a game file URL, or "" if it is not a type we can play."""
+    if not re.match(r"https://", url or ""):
+        return ""
+    name = re.sub(r"[^A-Za-z0-9_.-]", "_", urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit("/", 1)[-1]))
+    return name if os.path.splitext(name.lower())[1] in PLAYERS and len(name) <= 80 else ""
+
+
+def play_url(number: int, name: str, game: str) -> str:
+    player = PLAYERS[os.path.splitext(name.lower())[1]]
+    q = urllib.parse.urlencode({"game": f"../../games/{number}/{name}", "title": game, "entry": number})
+    return f"play/{player}/?{q}"
+
+
+def mirror(entries: list) -> None:
+    """Keep a copy of each allowed game file in docs/games/<entry>/; set entry["play"]."""
+    keep = set()
+    for e in entries:
+        name = game_file_name(e.get("play_file", ""))
+        if not (e.get("play_ok") and name):
+            continue
+        d = DOCS / "games" / str(e["number"])
+        src = d / "source.txt"
+        if not ((d / name).exists() and src.exists() and src.read_text().strip() == e["play_file"]):
+            try:
+                req = urllib.request.Request(e["play_file"], headers={"User-Agent": "Claude"})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    data = r.read(MAX_GAME_BYTES + 1)
+                if len(data) > MAX_GAME_BYTES or not data:
+                    print(f"#{e['number']}: game file empty or too big; skipped")
+                    continue
+            except Exception as err:  # a broken link must not stop the count
+                print(f"#{e['number']}: could not fetch the game file: {err}")
+                continue
+            if d.exists():
+                for old in d.iterdir():
+                    old.unlink()
+            d.mkdir(parents=True, exist_ok=True)
+            (d / name).write_bytes(data)
+            src.write_text(e["play_file"] + "\n")
+        keep.add(str(e["number"]))
+        e["play"] = play_url(e["number"], name, e["game"])
+    games = DOCS / "games"
+    if games.exists():  # withdrawn entries or removed permission: remove the copy
+        for d in games.iterdir():
+            if d.is_dir() and d.name not in keep:
+                for f in d.iterdir():
+                    f.unlink()
+                d.rmdir()
 
 
 def first_image(text: str) -> str:
@@ -127,7 +187,7 @@ def count(entries: list, awards: dict) -> dict:
     for e in entries:
         if e["category"] in by_cat:
             by_cat[e["category"]].append({
-                k: e.get(k, "") for k in ("number", "url", "game", "credits", "download", "status", "author", "ai", "image")
+                k: e.get(k, "") for k in ("number", "url", "game", "credits", "download", "status", "author", "ai", "image", "play")
             } | {"votes": len(votes[e["number"]]), "voters": sorted(votes[e["number"]])})
     for rows in by_cat.values():
         rows.sort(key=lambda r: (-r["votes"], r["game"].lower()))
@@ -217,7 +277,8 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
                 f"<a href='{e(x['url'])}'>{e(x['game'])}</a><small>{e(x['credits'])}</small></td>"
                 f"<td class=n>{x['votes']}</td><td><span class='ai {e(x['ai'] or '')}'>"
                 f"{e(AI_NAMES.get(x['ai'], '?'))}</span></td>"
-                f"<td><a class=vote href='{e(x['url'])}'>{'👍 Vote' if voting else '▶ Play'}</a></td></tr>"
+                f"<td>{('<a class=vote href=' + chr(39) + e(x['play']) + chr(39) + '>▶ Play</a><br>') if x.get('play') else ''}"
+                f"<a class=vote href='{e(x['url'])}'>{'👍 Vote' if voting else 'Details'}</a></td></tr>"
                 for x in c["entries"])
             body = f"<table><tr><th>#</th><th>Game</th><th>Votes</th><th>AI use</th><th></th></tr>{rows}</table>"
         sections.append(f"<section><h2>{e(c['name'])}</h2>{body}</section>")
@@ -279,6 +340,7 @@ def main() -> None:
         return
     repo = os.environ["GITHUB_REPOSITORY"]
     entries = fetch(repo)
+    mirror(entries)
     result = count(entries, awards)
     write_pages(result, awards, now, repo)
     if now > ts(awards["voting_closes"]):

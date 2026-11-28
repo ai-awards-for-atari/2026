@@ -109,6 +109,18 @@ body:
     validations:
       required: true
   - type: input
+    id: play_file
+    attributes:
+      label: Game file for browser play (optional)
+      description: A direct link to the game file itself (.xex or .atr for now; more systems soon). With the box below ticked, the site keeps a copy so people can click Play.
+      placeholder: "https://github.com/you/game/releases/download/v1.0/game.xex"
+  - type: checkboxes
+    id: play_ok
+    attributes:
+      label: Browser play
+      options:
+        - label: I made this game, and the site may keep a copy of the file above so people can play it in the browser.
+  - type: input
     id: source
     attributes:
       label: Source code link (optional)
