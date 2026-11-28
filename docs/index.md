@@ -88,7 +88,9 @@ No entries yet.
 
 ## Atari 8-Bit/5200 Game: WIP (Original)
 
-No entries yet.
+| Rank | Game | Votes | AI use | Entry |
+|---|---|---|---|---|
+| 1 | Trim the Tree | 0 | Fully AI | [#1](https://github.com/ai-awards-for-atari/2026/issues/1) |
 
 ## Atari 8-Bit/5200 Game: WIP (Port)
 

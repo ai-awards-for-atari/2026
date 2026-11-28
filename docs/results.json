@@ -103,7 +103,21 @@
     {
       "slug": "8bit-wip-original",
       "name": "Atari 8-Bit/5200 Game: WIP (Original)",
-      "entries": []
+      "entries": [
+        {
+          "number": 1,
+          "url": "https://github.com/ai-awards-for-atari/2026/issues/1",
+          "game": "Trim the Tree",
+          "credits": "Idea and direction: Tito Jankowski. Code, art and music arrangement: Claude (Anthropic). Music: \"O Tannenbaum\" (traditional).",
+          "download": "https://github.com/titojankowski/trim-the-tree/releases/tag/v0.1",
+          "status": "WIP (work in progress)",
+          "author": "titojankowski",
+          "ai": "ai:fully",
+          "votes": 0,
+          "voters": [],
+          "rank": 1
+        }
+      ]
     },
     {
       "slug": "8bit-wip-port",
