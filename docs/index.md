@@ -1,6 +1,6 @@
 # AI Awards for Atari 2026
 
-Entries are open. Voting opens when entries close; until then, entries are locked. Updated 2026-11-30 15:27 UTC. Counted votes: 0 from 0 accounts.
+Entries are open. Voting opens when entries close; until then, entries are locked. Updated 2026-11-30 23:59 UTC.
 
 Enter a game: https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml  
 Rules: https://github.com/ai-awards-for-atari/2026/blob/main/RULES.md  
@@ -88,9 +88,9 @@ No entries yet.
 
 ## Atari 8-Bit/5200 Game: WIP (Original)
 
-| Rank | Game | Votes | AI use | Entry |
-|---|---|---|---|---|
-| 1 | Trim the Tree | 0 | All code by AI | [#1](https://github.com/ai-awards-for-atari/2026/issues/1) |
+| Game | AI use | Play | Entry |
+|---|---|---|---|
+| Trim the Tree | All code by AI | [play in browser](https://ai-awards-for-atari.github.io/2026/play/a8/?game=..%2F..%2Fgames%2F1%2Ftrimtree.xex&title=Trim+the+Tree&entry=1) | [#1](https://github.com/ai-awards-for-atari/2026/issues/1) |
 
 ## Atari 8-Bit/5200 Game: WIP (Port)
 
