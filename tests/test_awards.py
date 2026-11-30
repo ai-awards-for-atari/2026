@@ -202,10 +202,14 @@ class Tally(unittest.TestCase):
                 during = (Path(d) / "index.html").read_text()
             finally:
                 tally.DOCS = old
-        self.assertIn("Details", before)
+        self.assertIn("Entry page", before)
+        self.assertNotIn("class=votes", before)   # no vote counts before voting opens
+        self.assertNotIn("class='rank", before)
         self.assertIn("embed-subscribe/aiatariawards", before)   # email form until voting opens
         self.assertNotIn("👍 Vote", before)
         self.assertIn("👍 Vote", during)
+        self.assertIn("class=votes", during)
+        self.assertNotIn("Enter a game", during)   # entries are closed by then
         self.assertNotIn("Notify me", during)
 
 

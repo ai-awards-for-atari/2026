@@ -225,12 +225,15 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
     enter_url = f"{repo_url}/issues/new?template=entry.yml"
     notify_url = f"{repo_url}/issues?q=is%3Aissue+label%3Aannouncement"
     voting = ts(awards["voting_opens"]) <= now <= ts(awards["voting_closes"])
+    show_votes = now >= ts(awards["voting_opens"])  # no counts or ranks before voting opens
+    entries_closed = now > ts(awards["submissions_close"])
     (DOCS / "results.json").write_text(json.dumps(result | {"updated": stamp, "status": status}, indent=2,
                                                   ensure_ascii=False))
 
     # Markdown copy of the page (also served as index.md for agents and text readers).
     md = [f"# {awards['name']}", "",
-          f"{status} Updated {stamp}. Counted votes: {result['counted_votes']} from {result['voters']} accounts.", "",
+          f"{status} Updated {stamp}." + (f" Counted votes: {result['counted_votes']} from {result['voters']} accounts."
+                                          if show_votes else ""), "",
           f"Enter a game: {enter_url}  ", f"Rules: {repo_url}/blob/main/RULES.md  ",
           "Voting opens when entries close (December 15, 2026, 00:00 PT) and closes December 23, 2026, 23:59:59 PT. "
           "Then vote by clicking 👍 on the first post of an entry issue. One vote per GitHub account per category. "
@@ -240,10 +243,17 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
         if not c["entries"]:
             md += ["No entries yet.", ""]
             continue
-        md += ["| Rank | Game | Votes | AI use | Entry |", "|---|---|---|---|---|"]
+        site = f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/"
+        if show_votes:
+            md += ["| Rank | Game | Votes | AI use | Play | Entry |", "|---|---|---|---|---|---|"]
+        else:
+            md += ["| Game | AI use | Play | Entry |", "|---|---|---|---|"]
         for e in c["entries"]:
-            md.append(f"| {e['rank']} | {md_cell(e['game'])} | {e['votes']} | "
-                      f"{AI_NAMES.get(e['ai'], '?')} | [#{e['number']}]({e['url']}) |")
+            play = f"[play in browser]({site}{e['play']})" if e.get("play") else ""
+            cells = [md_cell(e["game"]), AI_NAMES.get(e["ai"], "?"), play, f"[#{e['number']}]({e['url']})"]
+            if show_votes:
+                cells = [str(e["rank"]), cells[0], str(e["votes"])] + cells[1:]
+            md.append("| " + " | ".join(cells) + " |")
         md.append("")
     if result["not_counted"]:
         md += ["## Reactions not counted", ""] + [f"- {k}: {v}" for k, v in sorted(result["not_counted"].items())] + [""]
@@ -270,17 +280,25 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
         if not c["entries"]:
             empty.append(c["name"])
             continue
-        if c["entries"]:
-            rows = "".join(
-                f"<tr class='r{min(x['rank'], 4)}'><td>{x['rank']}</td>"
-                f"<td>{('<a href=' + chr(39) + e(x['url']) + chr(39) + '><img class=shot loading=lazy alt=' + chr(39) + chr(39) + ' src=' + chr(39) + e(x['image']) + chr(39) + '></a>') if x.get('image') else ''}"
-                f"<a href='{e(x['url'])}'>{e(x['game'])}</a><small>{e(x['credits'])}</small></td>"
-                f"<td class=n>{x['votes']}</td><td><span class='ai {e(x['ai'] or '')}'>"
-                f"{e(AI_NAMES.get(x['ai'], '?'))}</span></td>"
-                f"<td>{('<a class=vote href=' + chr(39) + e(x['play']) + chr(39) + '>▶ Play</a><br>') if x.get('play') else ''}"
-                f"<a class=vote href='{e(x['url'])}'>{'👍 Vote' if voting else 'Details'}</a></td></tr>"
-                for x in c["entries"])
-            body = f"<table><tr><th>#</th><th>Game</th><th>Votes</th><th>AI use</th><th></th></tr>{rows}</table>"
+        cards = []
+        for x in c["entries"]:
+            target = x.get("play") or x["url"]
+            shot = (f"<a class=shotlink href='{e(target)}'><img class=shot loading=lazy alt='' src='{e(x['image'])}'></a>"
+                    if x.get("image") else "")
+            buttons = []
+            if x.get("play"):
+                buttons.append(f"<a class='btn primary' href='{e(x['play'])}'>▶ Play in your browser</a>")
+            if re.match(r"https?://", x.get("download") or ""):
+                buttons.append(f"<a class=btn href='{e(x['download'])}'>Download</a>")
+            buttons.append(f"<a class=btn href='{e(x['url'])}'>{'👍 Vote' if voting else 'Entry page'}</a>")
+            votes = (f"<span class=votes><b>{x['votes']}</b> vote{'' if x['votes'] == 1 else 's'}</span>"
+                     if show_votes else "")
+            rank = f"<span class='rank r{min(x['rank'], 4)}'>#{x['rank']}</span>" if show_votes else ""
+            cards.append(f"<article class=game>{shot}<div class=info>{rank}<h3>{e(x['game'])}</h3>"
+                         f"<p class=credits>{e(x['credits'])}</p>"
+                         f"<p class=meta><span class='ai {e(x['ai'] or '')}'>{e(AI_NAMES.get(x['ai'], '?'))}</span>{votes}</p>"
+                         f"<p class=actions>{''.join(buttons)}</p></div></article>")
+        body = "".join(cards)
         sections.append(f"<section><h2>{e(c['name'])}</h2>{body}</section>")
     if not sections:
         sections.append("<section><h2>No entries yet</h2><p class=empty>Be the first: "
@@ -305,7 +323,15 @@ th{{text-align:left;color:var(--dim);font-weight:normal;font-size:13px}}td,th{{p
 tr+tr td{{border-top:1px solid var(--line)}}td a{{color:var(--fg)}}td small{{display:block;color:var(--dim);font-size:12px}}
 .n{{font-size:20px;font-weight:bold}}.r1 .n{{color:#ffd23f}}.ai{{font-size:12px;padding:2px 6px;border:1px solid var(--line);white-space:nowrap}}
 .ai\\:all,.ai\\:most,.ai\\:agent{{border-color:#b0237f}}.vote{{white-space:nowrap;text-decoration:none}}.empty{{color:var(--dim)}}.empty a{{color:var(--acc)}}
-.shot{{display:block;width:100%;max-width:320px;margin-bottom:6px;border:1px solid var(--line);image-rendering:pixelated}}
+.game{{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}}
+.game:first-of-type{{border-top:0}}@media (max-width:640px){{.game{{grid-template-columns:1fr}}}}
+.shot{{display:block;width:100%;border:1px solid var(--line);image-rendering:pixelated}}
+.game h3{{margin:0 0 4px;font-size:20px}}.credits{{margin:0 0 10px;color:var(--dim);font-size:13px}}
+.meta{{margin:0 0 12px;display:flex;gap:14px;align-items:center}}.votes b{{font-size:20px;color:#ffd23f}}
+.rank{{display:inline-block;margin-bottom:4px;color:var(--dim)}}.rank.r1{{color:#ffd23f;font-weight:bold}}
+.actions{{display:flex;flex-wrap:wrap;gap:8px;margin:0}}
+.btn{{display:inline-block;padding:8px 14px;border:2px solid var(--acc);color:var(--fg);text-decoration:none;white-space:nowrap}}
+.btn.primary{{background:var(--acc);color:#000;font-weight:bold}}.btn:hover{{background:#3a2010}}.btn.primary:hover{{background:#ff8a3d}}
 .signup{{margin:18px 0 4px;padding:14px;border:2px solid var(--acc);max-width:560px}}
 .signup label{{display:block;margin-bottom:8px}}.signup span{{display:flex;gap:8px}}
 .signup input{{flex:1;padding:8px;font:inherit;background:#000;color:var(--fg);border:1px solid var(--line)}}
@@ -317,10 +343,10 @@ footer{{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20
 <p>New Atari homebrew games of 2026. Made with AI, or without.<br>
 2600, 7800, 8-bit/5200, Lynx, Jaguar, ST. One vote per GitHub account per category.</p>
 <p class=status>{e(status)}<br>
-<b>Entries:</b> now to Dec 14 · <b>Voting:</b> Dec 15 to Dec 23 (Pacific time)<br>
-Updated {e(stamp)} · {result['counted_votes']} votes from {result['voters']} accounts</p>
+<b>Entries:</b> {'closed' if entries_closed else 'now to Dec 14'} · <b>Voting:</b> Dec 15 to Dec 23 (Pacific time)<br>
+Updated {e(stamp)}{(' · ' + str(result['counted_votes']) + ' votes from ' + str(result['voters']) + ' accounts') if show_votes else ''}</p>
 {signup}
-<nav><a href="{e(enter_url)}">Enter a game</a><a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
+<nav>{'' if entries_closed else f'<a href="{e(enter_url)}">Enter a game</a>'}<a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
 <a href="{e(repo_url)}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
 <main>{''.join(sections)}</main>
 <footer>From Dec 15 to Dec 23, vote by opening an entry and clicking 👍 on its first post. Before that, entries
