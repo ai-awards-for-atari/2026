@@ -205,7 +205,7 @@ class Tally(unittest.TestCase):
         self.assertIn("Entry page", before)
         self.assertNotIn("class=votes", before)   # no vote counts before voting opens
         self.assertNotIn("class='rank", before)
-        self.assertIn("embed-subscribe/aiatariawards", before)   # email form until voting opens
+        self.assertIn("formResponse", before)   # email form until voting opens
         self.assertNotIn("👍 Vote", before)
         self.assertIn("👍 Vote", during)
         self.assertIn("class=votes", during)

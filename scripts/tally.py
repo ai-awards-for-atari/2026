@@ -266,16 +266,16 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
         f"- [Rules]({repo_url}/blob/main/RULES.md)\n- [Enter a game]({enter_url})\n")
 
     e = html.escape
-    bd = awards.get("buttondown", "")
+    sf = awards.get("signup_form") or {}
     signup = ""
-    if bd and now < ts(awards["voting_opens"]):
-        signup = (f'<form class=signup action="https://buttondown.com/api/emails/embed-subscribe/{e(bd)}" '
-                  'method="post" target="_blank">'
-                  '<label for=bd-email>📬 Get an email when voting opens (Dec 15):</label>'
-                  '<span><input type=email name=email id=bd-email placeholder="you@example.com" required>'
+    if sf.get("action") and now < ts(awards["voting_opens"]):
+        # posts to a Google Form; the script sends it in the background and thanks people on this page
+        signup = (f'<form class=signup id=signup action="{e(sf["action"])}" method="post" target="_blank">'
+                  '<label for=su-email>📬 Get an email when voting opens (Dec 15):</label>'
+                  f'<span><input type=email name="{e(sf["field"])}" id=su-email placeholder="you@example.com" required>'
                   '<button type=submit>Notify me</button></span>'
-                  '<small>One email when voting opens, one on the last day. Nothing else. '
-                  'Unsubscribe any time.</small></form>')
+                  '<small>One email when voting opens, one on the last day. Nothing else.</small>'
+                  '<p class=done hidden>✅ Done. We will email you when voting opens.</p></form>')
     starter = ""
     prompt_file = ROOT / "prompts" / "first-game.md"
     if not entries_closed and prompt_file.exists():
@@ -345,7 +345,7 @@ tr+tr td{{border-top:1px solid var(--line)}}td a{{color:var(--fg)}}td small{{dis
 .starter details{{margin-top:12px}}.starter summary{{cursor:pointer;color:var(--dim)}}
 .starter pre{{white-space:pre-wrap;background:#000;border:1px solid var(--line);padding:12px;font-size:13px;max-height:360px;overflow:auto}}
 button.btn{{font:inherit;cursor:pointer}}
-.thanks{{border:2px solid #2ea44f;background:#0f2a17;padding:12px 16px;margin-bottom:20px}}
+.signup .done{{margin:4px 0 0;color:#7ee2a0}}
 .btn{{display:inline-block;padding:8px 14px;border:2px solid var(--acc);color:var(--fg);text-decoration:none;white-space:nowrap}}
 .btn.primary{{background:var(--acc);color:#000;font-weight:bold}}.btn:hover{{background:#3a2010}}.btn.primary:hover{{background:#ff8a3d}}
 .signup{{margin:18px 0 4px;padding:14px;border:2px solid var(--acc);max-width:560px}}
@@ -365,13 +365,18 @@ Updated {e(stamp)}{(' · ' + str(result['counted_votes']) + ' votes from ' + str
 <nav>{'' if entries_closed else f'<a href="{e(enter_url)}">Enter a game</a>'}<a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
 <a href="{e(repo_url)}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
 <main>{starter}{''.join(sections)}</main>
-<div id=thanks class=thanks hidden>✅ Thanks! If an email from AI Awards for Atari arrives, click its link to confirm.
-Then you get one email when voting opens and one on the last day.</div>
 <script>
-if (new URLSearchParams(location.search).has("subscribed")) {{
-  const t = document.getElementById("thanks"); t.hidden = false;
-  document.querySelector("header").prepend(t);
-}}
+const su = document.getElementById("signup");
+if (su) su.addEventListener("submit", async (ev) => {{
+  ev.preventDefault();
+  const btn = su.querySelector("button");
+  btn.disabled = true;
+  try {{
+    await fetch(su.action, {{ method: "POST", mode: "no-cors", body: new FormData(su) }});
+    su.querySelector("span").hidden = true;
+    su.querySelector(".done").hidden = false;
+  }} catch (err) {{ su.submit(); }}
+}});
 const b = document.getElementById("copy-prompt");
 if (b) b.addEventListener("click", async () => {{
   try {{ await navigator.clipboard.writeText(document.getElementById("prompt").textContent); b.textContent = "Copied ✓"; }}

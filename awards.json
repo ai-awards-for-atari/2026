@@ -128,5 +128,8 @@
       "name": "Atari Game Packaging"
     }
   ],
-  "buttondown": "aiatariawards"
+  "signup_form": {
+    "action": "https://docs.google.com/forms/d/e/1FAIpQLSfhic4o9qercuBOmdkEeIIcbMxDZtTqxZZCHPzZLLhZpHbY6g/formResponse",
+    "field": "entry.1171048944"
+  }
 }
