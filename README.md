@@ -31,6 +31,9 @@ One issue is one game in one category. Give a download link, the credits, and ho
 To find 2026 games, see the [lists that ZeroPage Homebrew keeps on AtariAge](RULES.md#finding-2026-games).
 A bot checks the entry and puts it on the ballot.
 
+**Never made a game?** Paste [this prompt](prompts/first-game.md) into Claude, ChatGPT or any AI chat.
+It interviews you about what you like, suggests three small game ideas, and helps you build one and enter it.
+
 ## Vote
 
 From the end of December 14 to December 23 (Pacific time): open an

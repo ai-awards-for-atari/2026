@@ -210,6 +210,8 @@ class Tally(unittest.TestCase):
         self.assertIn("👍 Vote", during)
         self.assertIn("class=votes", during)
         self.assertNotIn("Enter a game", during)   # entries are closed by then
+        self.assertIn("Let an AI interview you", before)
+        self.assertNotIn("Let an AI interview you", during)
         self.assertNotIn("Notify me", during)
 
 

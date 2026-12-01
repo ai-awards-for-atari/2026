@@ -235,6 +235,7 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
           f"{status} Updated {stamp}." + (f" Counted votes: {result['counted_votes']} from {result['voters']} accounts."
                                           if show_votes else ""), "",
           f"Enter a game: {enter_url}  ", f"Rules: {repo_url}/blob/main/RULES.md  ",
+          f"Never made a game? Paste this prompt into an AI chat and it interviews you: {repo_url}/blob/main/prompts/first-game.md  ",
           "Voting opens when entries close (December 15, 2026, 00:00 PT) and closes December 23, 2026, 23:59:59 PT. "
           "Then vote by clicking 👍 on the first post of an entry issue. One vote per GitHub account per category. "
           f"Get an email when voting opens: subscribe to {notify_url}", ""]
@@ -275,6 +276,16 @@ def write_pages(result: dict, awards: dict, now, repo: str) -> None:
                   '<button type=submit>Notify me</button></span>'
                   '<small>One email when voting opens, one on the last day. Nothing else. '
                   'Unsubscribe any time.</small></form>')
+    starter = ""
+    prompt_file = ROOT / "prompts" / "first-game.md"
+    if not entries_closed and prompt_file.exists():
+        starter = ("<section class=starter><h2>🕹️ Never made a game? Let an AI interview you.</h2>"
+                   "<p>Copy this prompt into Claude, ChatGPT or any AI chat. It asks what you like, suggests three "
+                   "small game ideas you can finish by December 14, then helps you build one and enter it.</p>"
+                   "<p class=actions><button class='btn primary' type=button id=copy-prompt>Copy prompt</button>"
+                   f"<a class=btn href='{e(repo_url)}/blob/main/prompts/first-game.md'>Read it on GitHub</a></p>"
+                   "<details><summary>Show the prompt</summary>"
+                   f"<pre id=prompt>{e(prompt_file.read_text().strip())}</pre></details></section>")
     sections, empty = [], []
     for c in result["categories"]:
         if not c["entries"]:
@@ -330,6 +341,10 @@ tr+tr td{{border-top:1px solid var(--line)}}td a{{color:var(--fg)}}td small{{dis
 .meta{{margin:0 0 12px;display:flex;gap:14px;align-items:center}}.votes b{{font-size:20px;color:#ffd23f}}
 .rank{{display:inline-block;margin-bottom:4px;color:var(--dim)}}.rank.r1{{color:#ffd23f;font-weight:bold}}
 .actions{{display:flex;flex-wrap:wrap;gap:8px;margin:0}}
+.starter{{border:2px solid var(--line);padding:4px 16px 16px;margin:8px 0 8px}}.starter p{{max-width:640px}}
+.starter details{{margin-top:12px}}.starter summary{{cursor:pointer;color:var(--dim)}}
+.starter pre{{white-space:pre-wrap;background:#000;border:1px solid var(--line);padding:12px;font-size:13px;max-height:360px;overflow:auto}}
+button.btn{{font:inherit;cursor:pointer}}
 .btn{{display:inline-block;padding:8px 14px;border:2px solid var(--acc);color:var(--fg);text-decoration:none;white-space:nowrap}}
 .btn.primary{{background:var(--acc);color:#000;font-weight:bold}}.btn:hover{{background:#3a2010}}.btn.primary:hover{{background:#ff8a3d}}
 .signup{{margin:18px 0 4px;padding:14px;border:2px solid var(--acc);max-width:560px}}
@@ -348,7 +363,15 @@ Updated {e(stamp)}{(' · ' + str(result['counted_votes']) + ' votes from ' + str
 {signup}
 <nav>{'' if entries_closed else f'<a href="{e(enter_url)}">Enter a game</a>'}<a href="{e(repo_url)}/blob/main/RULES.md">Rules</a>
 <a href="{e(repo_url)}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
-<main>{''.join(sections)}</main>
+<main>{starter}{''.join(sections)}</main>
+<script>
+const b = document.getElementById("copy-prompt");
+if (b) b.addEventListener("click", async () => {{
+  try {{ await navigator.clipboard.writeText(document.getElementById("prompt").textContent); b.textContent = "Copied ✓"; }}
+  catch (err) {{ document.querySelector(".starter details").open = true; b.textContent = "Select the text below"; }}
+  setTimeout(() => {{ b.textContent = "Copy prompt"; }}, 2500);
+}});
+</script>
 <footer>From Dec 15 to Dec 23, vote by opening an entry and clicking 👍 on its first post. Before that, entries
 are locked: play them now. Your newest 👍 in a category is your vote.
 The count is public and anyone can run it again: <code>scripts/tally.py</code>.
