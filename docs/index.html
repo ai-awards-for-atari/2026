@@ -24,6 +24,10 @@ tr+tr td{border-top:1px solid var(--line)}td a{color:var(--fg)}td small{display:
 .meta{margin:0 0 12px;display:flex;gap:14px;align-items:center}.votes b{font-size:20px;color:#ffd23f}
 .rank{display:inline-block;margin-bottom:4px;color:var(--dim)}.rank.r1{color:#ffd23f;font-weight:bold}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.starter{border:2px solid var(--line);padding:4px 16px 16px;margin:8px 0 8px}.starter p{max-width:640px}
+.starter details{margin-top:12px}.starter summary{cursor:pointer;color:var(--dim)}
+.starter pre{white-space:pre-wrap;background:#000;border:1px solid var(--line);padding:12px;font-size:13px;max-height:360px;overflow:auto}
+button.btn{font:inherit;cursor:pointer}
 .btn{display:inline-block;padding:8px 14px;border:2px solid var(--acc);color:var(--fg);text-decoration:none;white-space:nowrap}
 .btn.primary{background:var(--acc);color:#000;font-weight:bold}.btn:hover{background:#3a2010}.btn.primary:hover{background:#ff8a3d}
 .signup{margin:18px 0 4px;padding:14px;border:2px solid var(--acc);max-width:560px}
@@ -38,11 +42,49 @@ footer{color:var(--dim);font-size:13px;max-width:920px;margin:auto;padding:0 20p
 2600, 7800, 8-bit/5200, Lynx, Jaguar, ST. One vote per GitHub account per category.</p>
 <p class=status>Entries are open. Voting opens when entries close; until then, entries are locked.<br>
 <b>Entries:</b> now to Dec 14 · <b>Voting:</b> Dec 15 to Dec 23 (Pacific time)<br>
-Updated 2026-11-30 23:59 UTC</p>
+Updated 2026-12-01 00:06 UTC</p>
 <form class=signup action="https://buttondown.com/api/emails/embed-subscribe/aiatariawards" method="post" target="_blank"><label for=bd-email>📬 Get an email when voting opens (Dec 15):</label><span><input type=email name=email id=bd-email placeholder="you@example.com" required><button type=submit>Notify me</button></span><small>One email when voting opens, one on the last day. Nothing else. Unsubscribe any time.</small></form>
 <nav><a href="https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml">Enter a game</a><a href="https://github.com/ai-awards-for-atari/2026/blob/main/RULES.md">Rules</a>
 <a href="https://github.com/ai-awards-for-atari/2026/issues?q=is%3Aissue+is%3Aopen+label%3Aentry">All entries</a></nav></header>
-<main><section><h2>Atari 8-Bit/5200 Game: WIP (Original)</h2><article class=game><a class=shotlink href='play/a8/?game=..%2F..%2Fgames%2F1%2Ftrimtree.xex&amp;title=Trim+the+Tree&amp;entry=1'><img class=shot loading=lazy alt='' src='https://raw.githubusercontent.com/titojankowski/trim-the-tree/main/media/finale.png'></a><div class=info><h3>Trim the Tree</h3><p class=credits>Idea and direction: Tito Jankowski. Code, art and music arrangement: Claude (Anthropic). Music: &quot;O Tannenbaum&quot; (traditional).</p><p class=meta><span class='ai ai:all'>All code by AI</span></p><p class=actions><a class='btn primary' href='play/a8/?game=..%2F..%2Fgames%2F1%2Ftrimtree.xex&amp;title=Trim+the+Tree&amp;entry=1'>▶ Play in your browser</a><a class=btn href='https://github.com/titojankowski/trim-the-tree/releases/tag/v0.2'>Download</a><a class=btn href='https://github.com/ai-awards-for-atari/2026/issues/1'>Entry page</a></p></div></article></section></main>
+<main><section class=starter><h2>🕹️ Never made a game? Let an AI interview you.</h2><p>Copy this prompt into Claude, ChatGPT or any AI chat. It asks what you like, suggests three small game ideas you can finish by December 14, then helps you build one and enter it.</p><p class=actions><button class='btn primary' type=button id=copy-prompt>Copy prompt</button><a class=btn href='https://github.com/ai-awards-for-atari/2026/blob/main/prompts/first-game.md'>Read it on GitHub</a></p><details><summary>Show the prompt</summary><pre id=prompt>You are helping me make my first Atari game, to enter in the AI Awards for Atari 2026 (https://ai-awards-for-atari.github.io/2026/). I have never made a game before. Entries close on December 14, 2026.
+
+First, interview me. Ask one question at a time, and wait for my answer before you ask the next one. Keep each question short and friendly. Ask about:
+
+- games, films, books, toys or hobbies I love, and what I love about them
+- the feeling I want my game to give: cozy, funny, scary, tense, calm, or something else
+- what I like to do in a game: explore, solve puzzles, react fast, collect things, follow a story, or make choices
+- who I want to play it: me, my kids, my friends, a partner
+- how much time I have: one evening, a weekend, or two weeks
+- what computer I use, and whether I can install programs on it
+
+Ask no more than 8 questions. If I do not know an answer, suggest one and move on.
+
+Then suggest three small game ideas that fit my answers. Each idea must be small enough for a beginner to finish before December 14. For each idea, give: a name, one sentence about it, what the player does, and why it fits me. Let me pick one, or mix them.
+
+Then help me build it, step by step:
+
+- Pick the Atari and the tools for me, and say why. For a first game, the Atari 2600 with batari Basic, or the Atari 8-bit computers (800XL/130XE) with the cc65 C compiler, are good choices. Use an emulator to test: Stella for the 2600, Altirra or atari800 for the 8-bit.
+- Tell me exactly how to install the tools on my computer, one step at a time.
+- Write the code with me in small pieces. After each piece, tell me how to run it, and ask me what I see.
+- Keep it small: one screen, one idea. A finished small game is better than a big unfinished one.
+- When something does not work, ask me what I see on the screen before you change the code.
+
+When the game runs, help me:
+
+1. Test it in the emulator from start to finish.
+2. Put the game file online, for example as a GitHub release.
+3. Fill in the entry form: https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml
+   Say honestly how much of the code AI wrote: No code by AI, Some code by AI, Most code by AI, or All code by AI.
+
+Start now with your first question.</pre></details></section><section><h2>Atari 8-Bit/5200 Game: WIP (Original)</h2><article class=game><a class=shotlink href='play/a8/?game=..%2F..%2Fgames%2F1%2Ftrimtree.xex&amp;title=Trim+the+Tree&amp;entry=1'><img class=shot loading=lazy alt='' src='https://raw.githubusercontent.com/titojankowski/trim-the-tree/main/media/finale.png'></a><div class=info><h3>Trim the Tree</h3><p class=credits>Idea and direction: Tito Jankowski. Code, art and music arrangement: Claude (Anthropic). Music: &quot;O Tannenbaum&quot; (traditional).</p><p class=meta><span class='ai ai:all'>All code by AI</span></p><p class=actions><a class='btn primary' href='play/a8/?game=..%2F..%2Fgames%2F1%2Ftrimtree.xex&amp;title=Trim+the+Tree&amp;entry=1'>▶ Play in your browser</a><a class=btn href='https://github.com/titojankowski/trim-the-tree/releases/tag/v0.2'>Download</a><a class=btn href='https://github.com/ai-awards-for-atari/2026/issues/1'>Entry page</a></p></div></article></section></main>
+<script>
+const b = document.getElementById("copy-prompt");
+if (b) b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(document.getElementById("prompt").textContent); b.textContent = "Copied ✓"; }
+  catch (err) { document.querySelector(".starter details").open = true; b.textContent = "Select the text below"; }
+  setTimeout(() => { b.textContent = "Copy prompt"; }, 2500);
+});
+</script>
 <footer>From Dec 15 to Dec 23, vote by opening an entry and clicking 👍 on its first post. Before that, entries
 are locked: play them now. Your newest 👍 in a category is your vote.
 The count is public and anyone can run it again: <code>scripts/tally.py</code>.

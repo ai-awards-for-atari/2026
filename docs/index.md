@@ -1,9 +1,10 @@
 # AI Awards for Atari 2026
 
-Entries are open. Voting opens when entries close; until then, entries are locked. Updated 2026-11-30 23:59 UTC.
+Entries are open. Voting opens when entries close; until then, entries are locked. Updated 2026-12-01 00:06 UTC.
 
 Enter a game: https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml  
 Rules: https://github.com/ai-awards-for-atari/2026/blob/main/RULES.md  
+Never made a game? Paste this prompt into an AI chat and it interviews you: https://github.com/ai-awards-for-atari/2026/blob/main/prompts/first-game.md  
 Voting opens when entries close (December 15, 2026, 00:00 PT) and closes December 23, 2026, 23:59:59 PT. Then vote by clicking 👍 on the first post of an entry issue. One vote per GitHub account per category. Get an email when voting opens: subscribe to https://github.com/ai-awards-for-atari/2026/issues?q=is%3Aissue+label%3Aannouncement
 
 ## Atari 2600 Game (Original)
