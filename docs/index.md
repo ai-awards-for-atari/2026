@@ -1,6 +1,6 @@
 # AI Awards for Atari 2026
 
-Entries are open. Voting opens when entries close; until then, entries are locked. Updated 2026-12-13 00:09 UTC.
+Entries are open. Voting opens when entries close; until then, entries are locked. Updated 2026-12-13 13:28 UTC.
 
 Enter a game: https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml  
 Rules: https://github.com/ai-awards-for-atari/2026/blob/main/RULES.md  
