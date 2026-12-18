@@ -1,6 +1,6 @@
 # AI Awards for Atari 2026
 
-Entries are closed. Voting is open. Updated 2026-12-18 18:07 UTC. Counted votes: 0 from 0 accounts.
+Entries are closed. Voting is open. Updated 2026-12-18 21:59 UTC. Counted votes: 0 from 0 accounts.
 
 Enter a game: https://github.com/ai-awards-for-atari/2026/issues/new?template=entry.yml  
 Rules: https://github.com/ai-awards-for-atari/2026/blob/main/RULES.md  
